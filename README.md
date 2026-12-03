@@ -10,7 +10,7 @@
 
 試作品は、まず Claude の**アーティファクトアプリ**（Claude Code から claude.ai に公開する、記録を残せる動くWebページ）として作ります。サーバーを用意せず、リンクを渡すだけで使ってもらい、その記録で価値を確かめます（[詳しく](plugins/bocchi-preneur/README.md#試作はアーティファクトアプリで作る)）。
 
-プラグインの使い方は [plugins/bocchi-preneur/README.md](plugins/bocchi-preneur/README.md) を見てください。はじめて使う人は、インストールから最初のステップまでを順に説明した [チュートリアル](docs/tutorial.md) から読んでください。
+プラグインの使い方は [plugins/bocchi-preneur/README.md](plugins/bocchi-preneur/README.md) を見てください。はじめて使う人は、インストールから最初のステップまでを順に説明した [チュートリアル](docs/tutorial.md) から読んでください。考え方と作ってきた経緯は [紹介ブログ](docs/blog/introducing-bocchi-preneur.md) にまとめています。
 
 > [!WARNING]
 > **セキュリティはAIの点検だけで済ませないでください。** このプラグインのレビューと攻撃テストは最低限の自己点検で、専門家の診断の代わりにはなりません。個人情報・決済・ログイン・健康情報を扱うなら、公開前に専門家の診断を受けてください（[詳しく](plugins/bocchi-preneur/README.md#注意)）。
@@ -42,6 +42,7 @@ bocchi-preneur/
 ├── archive/                  # スコープから外した資料（インストールされない）
 ├── docs/tutorial.md          # 初心者向けの使い方チュートリアル（インストールされない）
 ├── docs/media/               # 紹介動画（音つき MP4、README で動く WebP、サムネイル。インストールされない）
+├── docs/blog/                # 紹介ブログ（永和 Advent Calendar 2026 の4日目。インストールされない）
 ├── samples/                  # プラグインで通したプロダクトと、企画書（samples/bocchi-preneur/）
 ├── LICENSE                   # MIT ライセンス
 └── README.md
