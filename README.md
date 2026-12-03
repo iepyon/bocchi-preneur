@@ -10,7 +10,7 @@
 
 試作品は、まず Claude の**アーティファクトアプリ**（Claude Code から claude.ai に公開する、記録を残せる動くWebページ）として作ります。サーバーを用意せず、リンクを渡すだけで使ってもらい、その記録で価値を確かめます（[詳しく](plugins/bocchi-preneur/README.md#試作はアーティファクトアプリで作る)）。
 
-プラグインの使い方は [plugins/bocchi-preneur/README.md](plugins/bocchi-preneur/README.md) を見てください。はじめて使う人は、インストールから最初のステップまでを順に説明した [チュートリアル](docs/tutorial.md) から読んでください。考え方と作ってきた経緯は [紹介ブログ](docs/blog/introducing-bocchi-preneur.md) にまとめています。
+プラグインの使い方は [plugins/bocchi-preneur/README.md](plugins/bocchi-preneur/README.md) を見てください。はじめて使う人は、インストールから最初のステップまでを順に説明した [チュートリアル](docs/tutorial.md) から読んでください。考え方は [紹介ブログ](docs/blog/introducing-bocchi-preneur.md) にまとめています。
 
 > [!WARNING]
 > **セキュリティはAIの点検だけで済ませないでください。** このプラグインのレビューと攻撃テストは最低限の自己点検で、専門家の診断の代わりにはなりません。個人情報・決済・ログイン・健康情報を扱うなら、公開前に専門家の診断を受けてください（[詳しく](plugins/bocchi-preneur/README.md#注意)）。
