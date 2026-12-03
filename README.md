@@ -40,6 +40,7 @@ bocchi-preneur/
 ├── archive/                  # スコープから外した資料（インストールされない）
 ├── docs/tutorial.md          # 初心者向けの使い方チュートリアル（インストールされない）
 ├── docs/media/               # 紹介動画（音つき MP4、README で動く WebP、サムネイル。インストールされない）
+├── docs/blog/                # 紹介ブログ（インストールされない）
 ├── samples/                  # プラグインで通したプロダクトと、企画書（samples/bocchi-preneur/）
 └── README.md
 ```
