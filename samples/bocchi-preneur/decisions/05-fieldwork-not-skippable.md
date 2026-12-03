@@ -42,3 +42,7 @@
 
 - プラグイン：SKILL.md（絶対ルール、ステップの移動、セッション開始時）、`interview-kit.md`、`explain-check.md`、`05-value-test.md`、`07-build.md`、`decision-log.md`、`manager-report.md`、`migrations.md`、state.md の雛形、status
 - これは「本人が進むと言えば止めない」の原則の例外になる。SKILL.md に例外として明記する
+
+## その後
+
+- 2026-12-04：「止める場所」と「押し切り」を `08-relax-fieldwork-gate.md` で見直した。本物の宿題の前でも、理由を説明して警告し、本人が引き受けて意思決定ログに残せば、ステップ5・7に進める（v0.22.0）。それ以外の決定（想定インタビューの扱い、記録先、まとめて進めての範囲）は変えていない
