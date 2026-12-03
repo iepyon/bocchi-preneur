@@ -8,6 +8,8 @@
 
 **まだ作っている途中の段階です（v0.x）。** 手順や中身は、試しながらこれからも変えていきます。うまくいかない場面もあると思って使ってください。
 
+試作品は、まず Claude の**アーティファクトアプリ**（Claude Code から claude.ai に公開する、記録を残せる動くWebページ）として作ります。サーバーを用意せず、リンクを渡すだけで使ってもらい、その記録で価値を確かめます（[詳しく](plugins/bocchi-preneur/README.md#試作はアーティファクトアプリで作る)）。
+
 プラグインの使い方は [plugins/bocchi-preneur/README.md](plugins/bocchi-preneur/README.md) を見てください。はじめて使う人は、インストールから最初のステップまでを順に説明した [チュートリアル](docs/tutorial.md) から読んでください。
 
 > [!WARNING]
