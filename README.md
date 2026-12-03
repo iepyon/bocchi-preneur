@@ -43,7 +43,12 @@ bocchi-preneur/
 ├── docs/tutorial.md          # 初心者向けの使い方チュートリアル（インストールされない）
 ├── docs/media/               # 紹介動画（音つき MP4、README で動く WebP、サムネイル。インストールされない）
 ├── samples/                  # プラグインで通したプロダクトと、企画書（samples/bocchi-preneur/）
+├── LICENSE                   # MIT ライセンス
 └── README.md
 ```
 
 プラグイン本体を `plugins/` の下に分けているのは、インストール時にサンプル（企画書を含む）とシミュレーション記録が利用者の環境に入らないようにするためです。
+
+## ライセンス
+
+[MIT License](LICENSE) で公開しています。
