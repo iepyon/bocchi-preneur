@@ -128,6 +128,20 @@ AIが作った仕様書、試作品、価格の試算、セキュリティの点
 
 ---
 
+## サンプル
+
+プラグインで実際に通したサンプルを、リポジトリに3つ置いています。
+
+| サンプル | 内容 |
+|---|---|
+| [`samples/bocchi-preneur/`](https://github.com/iepyon/bocchi-preneur/tree/main/samples/bocchi-preneur) | このプラグイン自身を題材にした企画書と意思決定ログ |
+| [`samples/hitoribi/`](https://github.com/iepyon/bocchi-preneur/tree/main/samples/hitoribi) | 架空のプロジェクトで試作まで通したシミュレーション。新規事業の種を作る人どうしがゆるくつながるアプリの試作品つき |
+| [`samples/identity-rebirth/`](https://github.com/iepyon/bocchi-preneur/tree/main/samples/identity-rebirth) | 本人が自分で答えて通している進行中のサンプル。AIで仕事の大切なものを失った人の、自己開示の準備運動のアプリ「喪失と再生の酒場」 |
+
+成果物より意思決定ログのほうが、このプラグインの価値をよく示すと考えています。たとえば identity-rebirth では、最初に思い描いた利用者像と、実際に話を聞いた人の姿がずれていたことを、その場で捉え直した記録が残っています。
+
+---
+
 ## 使ってみる
 
 Claude Code の入力欄で、次の2行を1行ずつ送ります。
