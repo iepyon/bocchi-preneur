@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>根回し</title>
+<meta name="claude:search" content="根回しは、関係者がそれぞれの想い（背景・意図・目的・制約・譲れないこと・譲れること）を書いておくと、夜のあいだにAIの代理エージェントが議題について話し合い、朝に論点ごとの合意状態のレポートが届く根回しアプリ。論点は合意・対立・未議論・分割すべきに色分けされ、日ごとの推移を棒で見られる。読んだ人は受け入れる・書き直す・異議を記録できる。代理会議、AI根回し、合意形成の朝刊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#23282d);--ink:light-dark(#111,#eef1f3);--sub:light-dark(#4a535b,#a9b3bb);
+--red:#e8251a;--rule:light-dark(#b9c2c9,#3a4148);--card:light-dark(#fff,#1c2024);
+--agree:light-dark(#1f6f4a,#5fd39a);--conf:#e8251a;--open:light-dark(#7a848c,#8d979f);--split:light-dark(#9a5b00,#f0a640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{background:#111;color:#fff;padding-block:14px}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.logo{font:700 26px/1 "Noto Sans JP",sans-serif}
+.logo b{color:var(--red)}
+.topic{flex:1 1 280px;color:#cfd6dc;font-size:15px}
+.topic strong{color:#fff;font-weight:600}
+.me{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfd6dc}
+select,input,textarea,button{font:inherit;font-size:16px;color:inherit}
+select,input,textarea{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px}
+header select{background:#222;color:#fff;border-color:#444}
+textarea{width:100%;min-height:84px;resize:vertical}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--card);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav.tabs{background:var(--panel);padding-inline:max(4vw,16px);overflow-x:auto}
+nav.tabs .wrap{display:flex;gap:4px}
+nav.tabs a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{border-color:var(--red)}
+.view[hidden]{display:none}
+.note{font-size:13px;color:var(--sub)}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.readout{background:var(--panel);padding:20px;border-radius:4px}
+.readout .k{font-size:14px;color:var(--sub)}
+.big{font:700 clamp(56px,9vw,104px)/1 "Inter Tight",sans-serif;color:var(--conf);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big small{font-size:22px;color:var(--sub);font-weight:600}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.counts div{background:var(--card);padding:8px;border-radius:4px;text-align:center}
+.counts b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}
+.counts span{font-size:13px}
+.summary{margin:16px 0 0;font-size:16px}
+.dates{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.dates button{flex:none;min-height:36px;padding:4px 12px;font-size:14px;border-color:var(--rule)}
+.dates button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.issue{border-left:6px solid var(--open);background:var(--card);padding:12px 14px;margin-bottom:10px;border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.issue[data-s=合意]{border-left-color:var(--agree)}.issue[data-s=対立]{border-left-color:var(--conf)}.issue[data-s=分割すべき]{border-left-color:var(--split)}
+.issue h3{font-size:17px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:3px;color:#fff;background:var(--open)}
+.tag[data-s=合意]{background:var(--agree)}.tag[data-s=対立]{background:var(--conf)}.tag[data-s=分割すべき]{background:var(--split)}
+:root[data-theme=dark] .tag[data-s=合意],:root[data-theme=dark] .tag[data-s=分割すべき]{color:#111}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag[data-s=合意],:root:not([data-theme=light]) .tag[data-s=分割すべき]{color:#111}}
+.moved{font-size:13px;color:var(--sub)}
+.issue p{margin:6px 0 0}
+.issue .prop{font-size:15px}
+.issue .who{font-size:13px;color:var(--sub)}
+h2{font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight","Noto Sans JP",sans-serif;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.ask{background:var(--card);border:1px solid var(--rule);padding:12px 14px;margin-bottom:10px}
+.ask[data-mine=true]{border:2px solid var(--red)}
+.ask .r{font-weight:700}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.act button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.act input{flex:1 1 200px}
+.log{max-height:520px;overflow:auto;border-top:1px solid var(--rule)}
+.log p{margin:0;padding:8px 0;border-bottom:1px solid var(--rule)}
+.log b{display:inline-block;min-width:6em}
+.log .fac{color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.role{background:var(--card);border:1px solid var(--rule);padding:12px;text-align:left;display:block;width:100%}
+.role[aria-pressed=true]{border:2px solid var(--red)}
+.role .l{font-size:13px;color:var(--sub)}
+.role .t{font-weight:700;font-size:18px}
+.role .s{font-size:14px;margin-top:4px;color:var(--sub)}
+form.will{display:grid;gap:12px;margin-top:20px;background:var(--panel);padding:16px;border-radius:4px}
+form.will label{font-weight:600;display:grid;gap:4px}
+form.will label span{font-weight:400;font-size:13px;color:var(--sub)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.trend .d{display:grid;grid-template-columns:6.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin-bottom:6px;font-size:14px}
+.bar{display:flex;height:26px;background:var(--panel)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-bottom:10px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+.empty{background:var(--panel);padding:20px;border-radius:4px}
+.sample{display:inline-block;font-size:13px;background:var(--split);color:#fff;padding:2px 8px;border-radius:3px;margin-bottom:8px}
+.status{font-size:13px;color:var(--sub);min-height:1.4em}
+#conn:empty{display:none}
+footer{background:var(--panel);font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div class="logo">根<b>回し</b></div>
+  <div class="topic">議題：<strong id="topicText">（未設定）</strong></div>
+  <label class="me" for="meSel">私の役
+    <select id="meSel"><option value="">見るだけ</option></select>
+  </label>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="#report" data-v="report">今朝のレポート</a>
+  <a href="#wills" data-v="wills">想い</a>
+  <a href="#trend" data-v="trend">推移</a>
+  <a href="#setup" data-v="setup">議題</a>
+</div></nav>
+<p class="status band" id="conn" style="padding-block:6px 0">つないでいます…</p>
+
+<main>
+<section class="view band" id="v-report"><div class="wrap">
+  <div class="dates" id="dates"></div>
+  <div id="sampleMark"></div>
+  <div class="hero">
+    <div class="readout">
+      <div class="k" id="rDate"></div>
+      <div class="big" id="rBig"></div>
+      <div class="counts" id="rCounts"></div>
+      <p class="summary" id="rSummary"></p>
+    </div>
+    <div id="rIssues"></div>
+  </div>
+</div></section>
+<section class="view band" id="v-report2" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>あなたへの問い</h2>
+    <p class="note">代理エージェントが、本人に確かめないと進められなかったこと。読んだら、受け入れるか、想いを書き直すか、異議を残してください。</p>
+    <div id="rAsks"></div>
+  </div>
+  <div>
+    <h2>代理会議の記録</h2>
+    <div class="log" id="rLog"></div>
+  </div>
+</div></section>
+
+<section class="view band" id="v-wills" hidden><div class="wrap">
+  <h2>それぞれの想い</h2>
+  <p class="note">代理エージェントは、ここに書かれたことだけを根拠に話します。書いていないことは「本人に確かめる」として朝のレポートに戻ってきます。</p>
+  <div class="grid" id="roles"></div>
+  <form class="will" id="willForm" hidden>
+    <h3 id="wTitle"></h3>
+    <label for="fBg">背景<span>この件に関わることになった経緯、いま置かれている状況</span><textarea id="fBg"></textarea></label>
+    <div class="two">
+      <label for="fIntent">意図<span>本当はどうしたいか</span><textarea id="fIntent"></textarea></label>
+      <label for="fGoal">目的<span>何が実現したら成功か（できれば数字や期日も）</span><textarea id="fGoal"></textarea></label>
+    </div>
+    <label for="fCons">制約<span>予算、人、期日、上からの指示、規程など動かせない条件</span><textarea id="fCons"></textarea></label>
+    <div class="two">
+      <label for="fKeep">譲れないこと<textarea id="fKeep"></textarea></label>
+      <label for="fGive">譲れること<span>条件つきでも可</span><textarea id="fGive"></textarea></label>
+    </div>
+    <div class="row"><button class="pri" type="submit">保存する</button><button type="button" id="wCancel">閉じる</button><span class="status" id="wStatus"></span></div>
+  </form>
+</div></section>
+
+<section class="view band" id="v-trend" hidden><div class="wrap">
+  <h2 id="tHead">論点の推移</h2>
+  <div class="legend"><span><i style="background:var(--agree)"></i>合意</span><span><i style="background:var(--conf)"></i>対立</span><span><i style="background:var(--split)"></i>分割すべき</span><span><i style="background:var(--open)"></i>未議論</span></div>
+  <div class="trend" id="trend"></div>
+  <h2 style="margin-top:32px">朝の行動</h2>
+  <p class="note">レポートを読んだ人が、何をしたか。仮説「毎日まわせば揃う」を確かめる記録です。</p>
+  <div class="trend" id="acts"></div>
+</div></section>
+
+<section class="view band" id="v-setup" hidden><div class="wrap">
+  <h2>今回の議題</h2>
+  <form class="will" id="cfgForm">
+    <label for="cTopic">議題（ひとつの問い）<span>例：来期、このプロダクトに何を期待するか</span><input id="cTopic"></label>
+    <label for="cWhy">なぜ今これを揃えたいか<textarea id="cWhy"></textarea></label>
+    <label for="cSplit">分割を勧める目安（同じ論点が対立のまま続いた日数）<input id="cSplit" type="number" min="1" max="30" value="5"></label>
+    <div class="row"><button class="pri" type="submit">保存する</button><span class="status" id="cStatus"></span></div>
+  </form>
+  <p class="note" style="margin-top:16px">代理会議は、平日の夜（日本時間3時43分ごろ）に Claude の定時タスクが開きます。役ごとに1体ずつエージェントを立て、想いだけを根拠に話し合い、ここにレポートを書き戻します。</p>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">夜の代理会議は、書かれた想いの外のことを決めません。決めるのは朝のあなたです。</div></footer>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+const ROLES=[
+  {id:'honbucho',role:'本部長',layer:'事業戦略'},
+  {id:'fukuhonbucho',role:'関連副本部長',layer:'事業戦略'},
+  {id:'jigyokikaku',role:'事業企画',layer:'事業戦略'},
+  {id:'eigyo',role:'営業',layer:'事業戦略'},
+  {id:'hinsho',role:'品証',layer:'事業戦略'},
+  {id:'cpo',role:'CPO',layer:'プロダクト戦略'},
+];
+const ST=['合意','対立','分割すべき','未議論'];
+const STC={合意:'var(--agree)',対立:'var(--conf)',分割すべき:'var(--split)',未議論:'var(--open)'};
+const FIELDS=[['background','fBg'],['intent','fIntent'],['goal','fGoal'],['constraints','fCons'],['mustKeep','fKeep'],['canGive','fGive']];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const roleName=id=>(ROLES.find(r=>r.id===id)||{}).role||String(id||'');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{const [y,m,d]=String(s).split('-').map(Number);if(!d)return esc(s);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return m+'月'+d+'日（'+w+'）'};
+
+/* 見本：レポートがまだ1本もないときだけ出す */
+const SAMPLE={id:'sample',date:'見本',topic:'来期、このプロダクトに何を期待するか',summary:'売上の柱にしたい本部長・営業と、品質事故を出したくない品証・CPOの対立が「来期の機能追加の量」に集まっている。顧客セグメントは合意に近づいた。',
+ issues:[
+  {key:'segment',title:'来期に狙う顧客は誰か',status:'合意',prev:'対立',parties:['honbucho','eigyo','cpo'],summary:'既存の大口顧客の更新を最優先にする点で揃った。',proposal:'新規開拓は再来期に回すと明文化する。'},
+  {key:'volume',title:'来期の機能追加の量',status:'対立',prev:'対立',parties:['eigyo','hinsho'],summary:'営業は四半期ごとの新機能を約束したい。品証は検証期間を1か月割れない。',proposal:'約束するのは半期ごと、四半期は改善のみ、という線で双方に確かめる。'},
+  {key:'kpi',title:'成功を何で測るか',status:'未議論',prev:'未議論',parties:['jigyokikaku','cpo'],summary:'事業企画の想いに目的の数字がまだない。',proposal:''},
+  {key:'support',title:'運用保守を誰が持つか',status:'分割すべき',prev:'対立',parties:['fukuhonbucho','cpo'],summary:'5日続けて対立。この議題とは切り離し、2人で別に決めるほうが早い。',proposal:'副本部長とCPOの2人の議題に分ける。'}],
+ asks:[{role:'hinsho',question:'検証期間の1か月は、自動テストが増えれば短くできますか。'},{role:'jigyokikaku',question:'来期の成功を表す数字を1つ書いてください。'}],
+ transcript:[{who:'進行役',text:'今夜は「来期の機能追加の量」から始めます。'},{who:'eigyo',text:'顧客には四半期ごとの新機能を約束しないと、更新の交渉が持ちません。'},{who:'hinsho',text:'品証の想いには「検証期間は1か月を割らない」と書いてあります。四半期ごとだと検証が追いつきません。'},{who:'cpo',text:'半期で大きな機能、四半期は改善のみ、なら両方の制約を満たせるかもしれません。'},{who:'進行役',text:'営業の「譲れること」に約束の粒度が書かれていないため、本人に確かめます。'}]};
+
+let db=null,user=null,me='';
+try{me=localStorage.getItem('nw.me')||''}catch(e){me=''}
+let cfg={},wills={},reports=[],reactions={},sel=null,editing=null,canWrite=true;
+
+/* ---- views ---- */
+function route(){const v=(location.hash||'#report').slice(1);const ok=['report','wills','trend','setup'].includes(v)?v:'report';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=!(s.id==='v-'+ok||(ok==='report'&&s.id==='v-report2')));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',route);
+
+$('meSel').innerHTML='<option value="">見るだけ</option>'+ROLES.map(r=>`<option value="${r.id}">${esc(r.role)}</option>`).join('');
+$('meSel').value=me;
+$('meSel').addEventListener('change',e=>{me=e.target.value;try{localStorage.setItem('nw.me',me)}catch(_){};renderReport();markRead()});
+
+/* ---- report ---- */
+function current(){return reports.length?(reports.find(r=>r.id===sel)||reports[0]):SAMPLE}
+function renderReport(){
+  const r=current();
+  $('dates').innerHTML=reports.map(x=>`<button type="button" data-d="${esc(x.id)}" aria-pressed="${x===r}">${fmtDate(x.id)}</button>`).join('');
+  $('sampleMark').innerHTML=reports.length?'':'<span class="sample">見本</span> <span class="note">まだ代理会議のレポートはありません。最初の夜のあと、ここに届きます。下は届いたときの見え方です。</span>';
+  $('topicText').textContent=cfg.topic||r.topic||'（未設定）';
+  const iss=Array.isArray(r.issues)?r.issues:[];
+  const c=Object.fromEntries(ST.map(s=>[s,iss.filter(i=>i.status===s).length]));
+  const prevConf=iss.filter(i=>i.prev==='対立').length;
+  $('rDate').textContent=(r===SAMPLE?'見本':fmtDate(r.id)+'の朝')+'　残っている対立';
+  $('rBig').innerHTML=`${c['対立']}<small>件${r===SAMPLE||prevConf===c['対立']?'':'（前夜 '+prevConf+'件）'}</small>`;
+  $('rCounts').innerHTML=ST.map(s=>`<div><b style="color:${STC[s]}">${c[s]}</b><span>${s}</span></div>`).join('');
+  $('rSummary').textContent=r.summary||'';
+  const order={対立:0,分割すべき:1,未議論:2,合意:3};
+  $('rIssues').innerHTML=iss.slice().sort((a,b)=>(order[a.status]??4)-(order[b.status]??4)).map(i=>`<article class="issue" data-s="${esc(i.status)}">
+    <h3><span class="tag" data-s="${esc(i.status)}">${esc(i.status)}</span>${esc(i.title)}${i.prev&&i.prev!==i.status?`<span class="moved">前夜：${esc(i.prev)}</span>`:''}</h3>
+    <p>${esc(i.summary)}</p>${i.proposal?`<p class="prop"><b>次の一手：</b>${esc(i.proposal)}</p>`:''}
+    <p class="who">関わる役：${(i.parties||[]).map(p=>esc(roleName(p))).join('、')}</p></article>`).join('')||'<div class="empty">論点はまだありません。</div>';
+  const asks=Array.isArray(r.asks)?r.asks:[];
+  $('rAsks').innerHTML=asks.length?asks.map((a,ix)=>{const rx=reactions[r.id+'__'+a.role]||{};const mine=a.role===me;
+    return `<div class="ask" data-mine="${mine}"><div class="r">${esc(roleName(a.role))}へ</div><p style="margin:4px 0 0">${esc(a.question)}</p>
+    ${mine&&r!==SAMPLE?`<div class="act" data-role="${esc(a.role)}">${['受け入れる','書き直す','異議'].map(s=>`<button type="button" data-st="${s}" aria-pressed="${rx.stance===s}">${s}</button>`).join('')}
+      <input id="note-${ix}" placeholder="ひとこと（任意）" value="${esc(rx.note||'')}" aria-label="ひとこと"></div>`:rx.stance?`<p class="note">→ ${esc(rx.stance)}${rx.note?'：'+esc(rx.note):''}</p>`:r===SAMPLE?'':`<p class="note">${rx.readAt?'読んだ・まだ返事なし':'まだ読まれていない'}</p>`}</div>`}).join(''):'<div class="empty">今朝の問いはありません。</div>';
+  $('rLog').innerHTML=(r.transcript||[]).map(l=>{const fac=l.who==='進行役';return `<p class="${fac?'fac':''}"><b>${esc(fac?'進行役':roleName(l.who))}</b>${esc(l.text)}</p>`}).join('')||'<p class="note">記録はありません。</p>';
+}
+$('dates').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;sel=b.dataset.d;renderReport();markRead()});
+$('rAsks').addEventListener('click',async e=>{const b=e.target.closest('button[data-st]');if(!b)return;const box=b.closest('.act');const r=current();if(r===SAMPLE||!db)return;
+  const note=box.querySelector('input')?.value||'';const st=b.dataset.st;await saveReaction(r.id,box.dataset.role,{stance:st,note,stanceAt:new Date().toISOString()});
+  if(st==='書き直す'){location.hash='#wills';openWill(box.dataset.role)}});
+async function saveReaction(date,role,patch){
+  const key=date+'__'+role;const prev=reactions[key]||{};const next={...prev,date,role,...patch};
+  if(user){try{next.by=await user.id()}catch(_){}}
+  reactions[key]=next;renderReport();renderTrend();
+  try{await db.doc('reactions/'+key).set(next)}catch(e){$('conn').textContent='記録できませんでした（'+(e.code||'')+'）。編集できる立場で招かれているか確かめてください。'}
+}
+async function markRead(){const r=current();if(!db||!me||r===SAMPLE)return;const asks=r.asks||[];if(!asks.some(a=>a.role===me))return;
+  const key=r.id+'__'+me;if(reactions[key]?.readAt)return;await saveReaction(r.id,me,{readAt:new Date().toISOString()})}
+
+/* ---- wills ---- */
+function renderRoles(){
+  $('roles').innerHTML=ROLES.map(r=>{const w=wills[r.id]||{};const filled=FIELDS.filter(([k])=>(w[k]||'').trim()).length;
+    return `<button type="button" class="role" data-id="${r.id}" aria-pressed="${editing===r.id}"><div class="l">${esc(r.layer)}</div><div class="t">${esc(r.role)}${r.id===me?'（私）':''}</div>
+    <div class="s">${filled?`${filled}/6欄　${w.updatedAt?'更新 '+esc(new Date(w.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})):''}${w.rev>1?'　書き直し'+(w.rev-1)+'回':''}`:'まだ書かれていない'}</div></button>`}).join('');
+}
+function openWill(id){editing=id;const r=ROLES.find(x=>x.id===id);const w=wills[id]||{};$('wTitle').textContent=r.role+'の想い';
+  FIELDS.forEach(([k,f])=>$(f).value=w[k]||'');$('willForm').hidden=false;$('wStatus').textContent='';renderRoles();$('willForm').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+$('roles').addEventListener('click',e=>{const b=e.target.closest('.role');if(b)openWill(b.dataset.id)});
+$('wCancel').addEventListener('click',()=>{editing=null;$('willForm').hidden=true;renderRoles()});
+$('willForm').addEventListener('submit',async e=>{e.preventDefault();if(!editing)return;if(!db){$('wStatus').textContent='保存先につながっていません。';return}
+  const r=ROLES.find(x=>x.id===editing);const old=wills[editing]||{};const body={role:r.role,layer:r.layer};FIELDS.forEach(([k,f])=>body[k]=$(f).value.trim());
+  if(FIELDS.every(([k])=>(old[k]||'')===body[k])){$('wStatus').textContent='変わっていません。';return}
+  const prev={};FIELDS.forEach(([k])=>prev[k]=old[k]||'');
+  Object.assign(body,{rev:(old.rev||0)+1,updatedAt:new Date().toISOString(),prev:old.rev?prev:null});
+  if(user){try{body.updatedBy=await user.id()}catch(_){}}
+  $('wStatus').textContent='保存しています…';
+  try{await db.doc('wills/'+editing).set(body);wills[editing]=body;$('wStatus').textContent='保存しました。今夜の代理会議から使われます。';renderRoles()}
+  catch(err){$('wStatus').textContent='保存できませんでした（'+(err.code||'')+'）。';}
+});
+
+/* ---- trend ---- */
+function renderTrend(){
+  const rs=reports.slice().reverse();
+  $('trend').innerHTML=rs.length?rs.map(r=>{const iss=r.issues||[];const n=iss.length||1;
+    return `<div class="d"><span>${fmtDate(r.id)}</span><div class="bar" role="img" aria-label="${ST.map(s=>s+iss.filter(i=>i.status===s).length+'件').join('、')}">${ST.map(s=>{const k=iss.filter(i=>i.status===s).length;return k?`<i style="width:${k/n*100}%;background:${STC[s]}"></i>`:''}).join('')}</div><span>対立 ${iss.filter(i=>i.status==='対立').length}／${iss.length}</span></div>`}).join(''):'<div class="empty">最初の代理会議のあと、日ごとの棒がここに並びます。</div>';
+  $('acts').innerHTML=rs.length?rs.map(r=>{const asks=r.asks||[];const n=asks.length;const rx=asks.map(a=>reactions[r.id+'__'+a.role]||{});
+    const cnt=s=>rx.filter(x=>x.stance===s).length;const read=rx.filter(x=>x.readAt||x.stance).length;
+    return `<div class="d"><span>${fmtDate(r.id)}</span><div class="bar" role="img" aria-label="問い${n}件中、受け入れる${cnt('受け入れる')}、書き直す${cnt('書き直す')}、異議${cnt('異議')}">${n?[['受け入れる','var(--agree)'],['書き直す','var(--ink)'],['異議','var(--conf)']].map(([s,c])=>cnt(s)?`<i style="width:${cnt(s)/n*100}%;background:${c}"></i>`:'').join(''):''}</div><span>読んだ ${read}／${n}</span></div>`}).join('')+'<div class="legend" style="margin-top:8px"><span><i style="background:var(--agree)"></i>受け入れる</span><span><i style="background:var(--ink)"></i>書き直す</span><span><i style="background:var(--conf)"></i>異議</span></div>':'<div class="empty">まだ記録はありません。</div>';
+}
+
+/* ---- setup ---- */
+$('cfgForm').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('cStatus').textContent='保存先につながっていません。';return}
+  const body={topic:$('cTopic').value.trim(),why:$('cWhy').value.trim(),splitAfterDays:Math.max(1,Math.min(30,Number($('cSplit').value)||5)),updatedAt:new Date().toISOString()};
+  if(!cfg.startedOn)body.startedOn=today();else body.startedOn=cfg.startedOn;
+  $('cStatus').textContent='保存しています…';
+  try{await db.doc('meta/config').set(body);cfg=body;$('cStatus').textContent='保存しました。';renderReport()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
+
+/* ---- data ---- */
+route();renderReport();renderRoles();renderTrend();
+(async()=>{
+  db=await window.claude?.use?.('db')??null;user=await window.claude?.use?.('user')??null;
+  if(!db){$('conn').textContent='保存先につながっていません。claude.ai にログインして開くと、想いを書いて記録できます。';return}
+  try{const w=await user?.can?.('data.write');if(w===false){canWrite=false;$('conn').textContent='この立場では読むだけです。想いを書くには、編集できる立場で招いてもらってください。'}}catch(_){}
+  let first=true;const timer=setTimeout(()=>{$('conn').textContent='保存先にまだ届きません。少し待つか、開き直してください。'},10000);
+  const done=snap=>{if(!snap.metadata.fromCache&&first){first=false;clearTimeout(timer);if(canWrite)$('conn').textContent=''}};
+  const fail=e=>{clearTimeout(timer);$('conn').textContent='読み込めませんでした（'+(e?.code||'')+'）。'};
+  db.doc('meta/config').onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};if(!s.metadata.fromCache){$('cTopic').value=cfg.topic||'';$('cWhy').value=cfg.why||'';$('cSplit').value=cfg.splitAfterDays||5}renderReport()},fail);
+  db.collection('wills').onSnapshot(s=>{wills={};s.docs.forEach(d=>wills[d.id]={...d.data()});renderRoles()},fail);
+  db.collection('reports').onSnapshot(s=>{done(s);reports=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?1:-1);if(sel&&!reports.some(r=>r.id===sel))sel=null;renderReport();renderTrend();markRead()},fail);
+  db.collection('reactions').onSnapshot(s=>{reactions={};s.docs.forEach(d=>reactions[d.id]={...d.data()});renderReport();renderTrend()},fail);
+})();
+}
+</script>
+</body>
+</html>
