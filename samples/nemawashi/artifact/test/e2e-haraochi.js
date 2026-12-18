@@ -7,7 +7,7 @@ const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/h
 const html = 'http://127.0.0.1:' + server.address().port + '/';
 const mock = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8');
 const out = process.argv[2] || __dirname;
-const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async()=>({items:[{agenda:'機能の約束',decide:'約束するか',wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
+const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async()=>({items:[{agenda:'機能の約束',decide:'約束するか',checks:[{text:'見積もりが3と5で違う',src:'材料：スクラムチームの数字 n1「5スプリント」'}],wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 760, height: 1000 } });
@@ -22,10 +22,16 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   await p.goto(html + '#inputs'); await p.reload(); await p.waitForTimeout(500);
   await p.fill('#m-scrum-text', '容量の3割が負債'); await p.click('[data-add="scrum"]'); await p.waitForTimeout(300);
   const mats = await p.$$eval('.mat', (e) => e.length);
+  await p.fill('#s-scrum-background', '去年、負債を後回しにして障害が月8回に増えた'); await p.click('[data-save="scrum"]'); await p.waitForTimeout(300);
+  const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['stances/scrum']?.background);
   await p.goto(html + '#brief'); await p.reload(); await p.waitForTimeout(300);
   await p.waitForFunction(() => document.getElementById('mtText').textContent.includes('本部会議')); await p.click('#genBtn'); await p.waitForTimeout(800);
   await p.selectOption('#meSel', 'honbucho'); await p.waitForTimeout(300);
-  await p.click('[data-new]'); await p.waitForTimeout(300);
+  const top = await p.textContent('.ag.first');
+  await p.click('.srcd > summary'); const srcOpen = await p.textContent('.srcd[open]');
+  await p.click('details.ag:not(.first) > summary'); await p.click('[data-new]'); await p.waitForTimeout(300);
+  const stored = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('mockdb'))['briefs/2027-01-15']; return { sources: d.sources, leadDays: d.leadDays }; });
+  const due = await p.textContent('#bDue');
   const mark = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['marks/2027-01-15__honbucho']);
   await p.screenshot({ path: path.join(out, 'haraochi.png'), fullPage: true });
   await p.goto(html + '#record'); await p.waitForTimeout(300);
@@ -33,7 +39,7 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   const p2 = await b.newPage({ viewport: { width: 380, height: 800 } });
   await p2.addInitScript(mock); await p2.goto(html); await p2.waitForTimeout(300);
   const wide = await p2.evaluate(() => document.documentElement.scrollWidth);
-  console.log(JSON.stringify({ sample, mats, mark, kpi, wide, errs }, null, 1));
+  console.log(JSON.stringify({ sample, mats, bg, top, srcOpen, stored, due, mark, kpi, wide, errs }, null, 1));
   await b.close();
   server.close();
 })();
