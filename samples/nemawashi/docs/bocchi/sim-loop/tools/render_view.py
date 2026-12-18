@@ -30,7 +30,7 @@ myV = any(v['role'] == me for v in b.get('voices', []))
 myG = [g for g in b.get('gaps', []) if g.get('role') == me]
 isD = me == json.load(open(os.path.join(d, 'scenario.json'))).get('decider')
 L += [f"### あなたの分（{nm(me)}）", '- ' + ('あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) if myT else ('宛先つきのやることはありません（出せそうな材料は下に）。' if myG else 'あなたにやることはありません。')),
-      '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or 'まだ載っていません')]
+      '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or ('あなたの立場は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません' if isD else 'まだ載っていません'))]
 if myG: L += ['- あなたが出せそうだと挙がっている材料：' + '／'.join(g['what'] + (f"（議題{g['agenda']}）" if g.get('agenda') else '') for g in myG) + '。会議の前に、材料と立場のタブに貼ってください。']
 if isD and b.get('gaps'): L += [f"- まだ届いていない材料：{len(b['gaps'])}件（いちばん下の「足りない材料」に、議題と出せそうな役つきで出ています）。"]
 if ab: L += ['- あなたは会議に出ません。あなたの行は決裁者の画面にも同じ形で出ます。決裁者が議題の詳しくを開いたかは、各議題の横に出ます。']
@@ -41,7 +41,7 @@ if b.get('voices'): L += ['### 各役から、いちばん伝えたいこと'] +
 if b.get('across'): L += ['### 議題をまたいで取り合っているもの'] + [f"- {a['text']} {S(a.get('src',''))}" for a in b['across']]
 L += ['（議題の文は世話役が書いたもの）']
 for k, it in enumerate(b['items'], 1):
-    L += [f"### 議題 {k}　{it['agenda']}　（決裁者：詳しくはまだ開いていない）", f"**{it.get('decide','')}**"] + ([f"分かれ目：{it['pivot']}"] if it.get('pivot') else [])
+    L += [f"### 議題 {k}　{it['agenda']}　（決裁者：詳しくはまだ開いていない）", f"**{it.get('decide','')}**"] + ([f"期限：{it['deadline']}"] if it.get('deadline') else []) + ([f"決めないと：{it['ifNot']}"] if it.get('ifNot') else []) + ([f"分かれ目：{it['pivot']}"] if it.get('pivot') else [])
     L += [f"{j}. {c['text']} {S(c['src'])} [知らなかった]" for j, c in enumerate(it.get('checks', []), 1)]
     L += [f"ぶつかる点：{'、'.join('⇄'.join(nm(r) for r in c['roles']) for c in it.get('clashes', [])) or 'なし'}（中身は下の「詳しく」に）"]
 L += ['「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。会議のあと、決裁者が「会議で決まったこと」を書くと、ここに出ます。', '', '## ここから下は畳まれていて、開いたときだけ見える']

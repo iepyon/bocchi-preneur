@@ -391,12 +391,12 @@ function renderBrief(){
     const myV=arr(b.voices).filter(v=>v.role===me),myW=items.map((it,ix)=>arr(it.wants).some(w=>w.role===me)?ix+1:0).filter(Boolean),myC=items.map((it,ix)=>arr(it.clashes).some(c=>arr(c.roles).includes(me))?ix+1:0).filter(Boolean);
     mineHtml=`<section class="mine"><h3>あなたの分（${esc(rn(me))}）</h3><ul class="chk">
       <li>${myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／'):myGap.length?'宛先つきのやることはありません（出せそうな材料は下に）。':'あなたにやることはありません。'}</li>
-      ${pv?'':`<li>あなたの事情が載っているところ：${[myV.length?'各役の声':'',myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||'まだ載っていません。材料か立場を足してください'}</li>`}
+      ${pv?'':`<li>あなたの事情が載っているところ：${[myV.length?'各役の声':'',myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||(me===cfg.decider?'あなたの立場は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません':'まだ載っていません。材料か立場を足してください')}</li>`}
       ${ab?'<li>あなたは会議に出ません。あなたの行は決裁者の画面にも同じ形で出ます。決裁者が議題の詳しくを開いたかは、各議題の横に出ます。</li>':''}
       ${myGap.length?`<li>あなたが出せそうだと挙がっている材料：${myGap.map(g=>esc(g.what)+(g.agenda?'（議題'+esc(g.agenda)+'）':'')).join('／')}。会議の前に、材料と立場のタブに貼ってください。</li>`:''}
       ${!pv&&me===cfg.decider&&arr(b.gaps).length?`<li>まだ届いていない材料：${arr(b.gaps).length}件（いちばん下の「足りない材料」に、議題と出せそうな役つきで出ています）。</li>`:''}
       <li>会議のあと、決まったことはこの画面のいちばん上に出ます。</li></ul></section>`}
-  const top=sumItems.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">会議の前にやること、各役の声、議題ごとに決めること・確かめること。議題の文は世話役が書いたものです。</div></header>${outHtml}${mineHtml}${todoHtml}${voiceHtml}${acrossHtml}${sumItems.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}${!isS&&!pv?`<span class="note">　${esc(dn)}：${opened.includes(ix)?'詳しくを開いた':'詳しくはまだ開いていない'}</span>`:''}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)} ${src(c.src)} ${cnt(k)}${kn(k)}</li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}${pv?'':`<p class="note" style="margin:4px 0 0">ぶつかる点：${arr(it.clashes).map(c=>arr(c.roles).map(rn).join('⇄')).map(esc).join('、')||'なし'}（中身は下の「詳しく」に）</p>`}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。数が多い点から会議で扱うと早く進みます。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
+  const top=sumItems.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">会議の前にやること、各役の声、議題ごとに決めること・確かめること。議題の文は世話役が書いたものです。</div></header>${outHtml}${mineHtml}${todoHtml}${voiceHtml}${acrossHtml}${sumItems.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}${!isS&&!pv?`<span class="note">　${esc(dn)}：${opened.includes(ix)?'詳しくを開いた':'詳しくはまだ開いていない'}</span>`:''}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.deadline?`<p class="note" style="margin:0 0 4px">期限：${esc(it.deadline)}</p>`:''}${it.ifNot?`<p class="note" style="margin:0 0 4px">決めないと：${esc(it.ifNot)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)} ${src(c.src)} ${cnt(k)}${kn(k)}</li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}${pv?'':`<p class="note" style="margin:4px 0 0">ぶつかる点：${arr(it.clashes).map(c=>arr(c.roles).map(rn).join('⇄')).map(esc).join('、')||'なし'}（中身は下の「詳しく」に）</p>`}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。数が多い点から会議で扱うと早く進みます。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
   $('bItems').innerHTML=top+items.map((it,ix)=>`<details class="ag" data-ix="${ix}" ${openUI.has(ix)?'open':''}><summary class="t">議題 ${ix+1} を詳しく：誰が何を求め、どこがぶつかり、何と引き換えか</summary>
     <section><h3>誰が、何を、なぜ求めているか</h3>${arr(it.wants).map((w,wx)=>{const key=ix+'-w'+wx,own=w.role===me&&!isS,off=arr(mk(b.id,w.role).disowned).includes(key);
       return `<div class="want ${off?'dis':''}"><b>${esc(rn(w.role))}</b><div>${esc(w.text)} ${src(w.src)}${own?` <button class="sm" type="button" data-dis="${key}" aria-pressed="${dis.includes(key)}">自分の考えではない</button>`:''}</div></div>`}).join('')}</section>
@@ -430,9 +430,9 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
   const pv=mode==='preview';
   const head=pv?'あなたは社内会議の数日〜1週間前に配る「予告」をまとめる係です。予告は、会議までに埋めるべき穴だけを短く知らせます。決めること・推薦はしません。':'あなたは社内会議の前に配る「腹落ちの1枚」をまとめる係です。決めること・推薦はしません。';
   const rules=[
-    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役（わからなければ空文字）。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
+    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する（わからなければ空文字）。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
     '議題の文は世話役が書いたもの。役の言葉として扱わない。役が求めることは、その役の材料・立場の言い方のまま書く（議題に「3月末」とあっても、役が「3月には」と書いていれば「3月には」と書く）。',
-    '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、言葉を「」で引かず、言い回しも変えて中身を短く言い換えるだけにし、出典は役名も番号も出さず「材料：引用しない材料」とだけ書く。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
+    '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、中身（結論・言い回し・個人の事情）を text に書かない。言い換えもしない。判断に要るなら「〜の見込みは未確認」のように、何が分かっていないかだけを checks か gaps に書き、出典は役名も番号も出さず「材料：引用しない材料」とだけ書く。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
     '材料にない数字を足し算などで作ったときは、text の中に計算と、元の数字が誰の資料の数字かを書く。見積もりが人によって違うとき、基準や目標が役によって違うとき（+10%と+12%など）は、それぞれの数字で計算して並べる。数字の幅・精度・前提（±20%、バッファなし、など）を落とさない。',
     '本人の言葉より強くしない。期限・数量・確度・約束の強さは、材料の言い方のまま書く（「検討」を「約束」にしない）。条件つきの発言は条件ごと書く。「引き換えにできること」も落とさない。',
     'wants の「なぜ」は、本人の background と材料から書く。background に書かれていない理由を足さない。bgQuiet が true の背景は、理由づけにだけ使い、人間関係・上からの圧力・評価や人事にかかわる中身は書かず、出典にも「背景」と書かない。',
@@ -441,6 +441,7 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     '案を役に帰属させるのは、その役が案として出したときだけ。警告や懸念を述べただけの役を、その案の出し手にしない。',
     '誰が何を知っている・知らない・報告を受けていない、は書かない。資料どうし・立場どうしの中身の食い違いだけを書く。',
     '期間（今期・来期など）を混ぜない。',
+    'メモ・走り書きの数字や、そこから計算した数字には「（メモの数字）」と添える。',
     '同じ言葉・単位で別のものを指す数字（社内の人数と見積もりの前提人数、件と点、開発費だけの金額と予備費込みの金額など）は、何の数字かを書き分ける。金額は何を含むかを添える。',
     '決裁者の立場と材料は、decide・pivot・checks を作るためにだけ使い、wants・voices・clashes の text に決裁者の本音（求めること・背景・社内メモ）を書かない。決裁者の wants の行は作らない。',
     '会議に出ない役の材料の数字は、関係する議題の checks・clashes・options の中で使う（voices に1行出すだけにしない）。',
@@ -452,10 +453,12 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     'todo：会議の前にやること。gaps のうち決裁者が自分で出せるものは、決裁者宛ての todo に入れる。gaps で出せそうな役に挙げた役には、その材料を出す todo を優先して入れる（入りきらない分は gaps に残る）。決める前に確かめる・材料を出してもらう依頼だけで、どの案を選ぶかには触れない。to は頼む相手の役id（決裁者自身が動くなら決裁者のid）。by は期限（「会議の前日まで」など）。決める前に要るもの・金額や期限への影響が大きいものから順に、最大3つ。1つは60字以内。',
     'voices：役ごとに、その役がいちばん決裁者に伝えたい事実を1行（数字があれば数字つき、50字以内）。会議に出ない役（'+((absent||[]).join('、')||'なし')+'）のものは必ず入れる。材料か立場に書かれたことだけ。quiet の材料からは作らない。',
     'across：議題をまたいで同じ資源（人・予算・容量・期限）を取り合っているものがあれば、最大2つ。各100字以内。なければ空配列。',
-    'checks：議題ごとの、決める前に確かめること。材料どうしで数字や事実が食い違っているものを先に、次に決めるための前提で材料にまだないもの。最大3つ。1つは2文・100字以内。計算の内訳は clashes に書く。'
+    'checks：議題ごとの、決める前に確かめること。1つに論点は1つ（目標の話と予算の話を混ぜない）。材料どうしで数字や事実が食い違っているものを先に、次に決めるための前提で材料にまだないもの。最大3つ。1つは2文・100字以内。計算の内訳は clashes に書く。'
   ];
   if(!pv)rules.push(
     'decide：議題ごとに、決裁者が会議で答える問いを1文で。議題にない前提を足さない（「約束するか」なら、約束しない場合も含む問いにする）。',
+    'deadline：議題ごとに、決める期限と、その後ろに続く期限（材料・議題に書かれた日付だけ。予算枠、発注、告知など）を「11/20 決める → 11/30 予算枠 → 12/10 追加発注」の形で。なければ空文字。',
+    'ifNot：議題ごとに、期限までに決めないと何が起きるかを1行（材料に書かれていることだけ。なければ空文字）。',
     'pivot：議題ごとに、判断の分かれ目を1行（何がわかれば、どの案かが決まるか。案の良し悪しは書かない）。',
     'wants：議題ごとに、関係する役だけ、1役1行。',
     'clashes：ぶつかる点。両者の材料か立場に、ぶつかる中身がはっきり書かれているもの、または両者の求めることが同じ資源（人・予算・容量・期限）を取り合っているもの。roles には、その中身を書いた本人だけを入れる。前提が決まっていなくて、ぶつかるかどうかわからないもの（例：誰を異動させるか未定）は clashes に入れず、checks に「〜なら、…とぶつかる」と書く。',
@@ -463,7 +466,7 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
   if(previewTodo&&previewTodo.length)rules.push('予告で出した「会議の前にやること」は次のとおり：'+JSON.stringify(previewTodo)+'。todo が予告と変わるときは、todoChanges に何がなぜ変わったかを1行で書く（変わらなければ空文字）。');
   rules.push('日本語で、短く。');
   const shape=pv?'{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"items":[{"agenda":"議題の文","checks":[{"text":"確かめること","src":"出典"}]}]}'
-    :'{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"todoChanges":"","voices":[{"role":"役id","text":"いちばん伝えたい事実","src":"出典"}],"across":[{"text":"議題をまたいで取り合うもの","src":"出典"}],"items":[{"agenda":"議題の文","decide":"会議で決める問い","pivot":"判断の分かれ目","checks":[{"text":"確かめること","src":"出典"}],"wants":[{"role":"役id","text":"何をなぜ求めるか","src":"出典"}],"clashes":[{"id":"c1","roles":["役id","役id"],"text":"何と何がぶつかるか","src":"出典"}],"options":[{"text":"案","gives":"得るもの","costs":"失うもの"}]}],"gaps":[{"role":"役id","what":"足りない材料","agenda":1,"for":"これがないと決められないこと"}]}';
+    :'{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"todoChanges":"","voices":[{"role":"役id","text":"いちばん伝えたい事実","src":"出典"}],"across":[{"text":"議題をまたいで取り合うもの","src":"出典"}],"items":[{"agenda":"議題の文","decide":"会議で決める問い","deadline":"期限の並び","ifNot":"決めないと起きること","pivot":"判断の分かれ目","checks":[{"text":"確かめること","src":"出典"}],"wants":[{"role":"役id","text":"何をなぜ求めるか","src":"出典"}],"clashes":[{"id":"c1","roles":["役id","役id"],"text":"何と何がぶつかるか","src":"出典"}],"options":[{"text":"案","gives":"得るもの","costs":"失うもの"}]}],"gaps":[{"role":"役id","what":"足りない材料","agenda":1,"for":"これがないと決められないこと"}]}';
   return `${head}
 次の会議：${title||''}（${date}）
 議題（世話役が書いた文）：
@@ -482,6 +485,19 @@ JSONだけを返す。形：
 ${shape}`;
 }
 /*PROMPT-END*/
+/*SCRUB-START*/
+// 引用しない材料・背景と8字以上同じ並びがある文は、出力から落とす（AIへの指示だけに頼らない）
+function scrubQuiet(out,quietTexts){
+  const norm=t=>String(t||'').replace(/[\s、。，．,.・：:（）()「」『』\-—|｜]/g,'');
+  const Q=quietTexts.map(norm).filter(Boolean);let hits=0;
+  if(!Q.length)return {out,hits};
+  const leak=t=>{const n=norm(t);for(let i=0;i+8<=n.length;i++){const g=n.slice(i,i+8);if(Q.some(q=>q.includes(g)))return true}return false};
+  const fix=str=>{const parts=String(str).split(/(?<=。)/);const kept=parts.filter(x=>!leak(x));hits+=parts.length-kept.length;return kept.length?kept.join(''):(parts.length&&String(str)?'（引用しない材料に近いため省きました）':'')};
+  const skip=new Set(['src','role','to','id','roles','agenda']);
+  const walk=v=>Array.isArray(v)?v.map(walk):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,skip.has(k)?x:walk(x)])):typeof v==='string'?fix(v):v;
+  return {out:walk(out),hits};
+}
+/*SCRUB-END*/
 let sampler=null;
 async function generate(mode){
   if(busy||!sampler||!db)return;const mt=cfg.meeting||{};const ag=arr(mt.agenda).filter(Boolean);
@@ -492,7 +508,8 @@ async function generate(mode){
   busy=true;$('genBtn').disabled=$('pvBtn').disabled=true;$('genNote').textContent=mode==='preview'?'予告を作っています…':'作っています…';$('genProg').textContent='';
   const prev0=briefs.find(x=>x.id===mt.date)||{};const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,mode,previewTodo:arr(prev0.preview?.todo),absent:arr(cfg.absent)});
   try{
-    const out=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
+    const out0=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
+    const {out,hits:quietHits}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet).map(s=>s.background)));
     const prev=briefs.find(x=>x.id===mt.date)||{};
     let body;
     if(mode==='preview'){body={...prev,title:mt.title||'',preview:{todo:arr(out?.todo),items:arr(out?.items),generatedAt:new Date().toISOString()}};delete body.id}
@@ -500,7 +517,7 @@ async function generate(mode){
       body={title:mt.title||'',agendaCount:ag.length,todo:arr(out?.todo),todoChanges:String(out?.todoChanges||''),voices:arr(out?.voices),across:arr(out?.across),items:arr(out?.items),gaps:arr(out?.gaps),sources,leadDays:Number(cfg.leadDays)||2,generatedAt:new Date().toISOString(),materialCount:mats.length};
       if(prev.preview)body.preview=prev.preview}
     if(user){try{body.generatedBy=await user.id()}catch(_){}}
-    await db.doc('briefs/'+mt.date).set(body);sel=mt.date;$('genNote').textContent=mode==='preview'?'予告ができました。':'できました。';$('genProg').textContent='';
+    await db.doc('briefs/'+mt.date).set(body);sel=mt.date;$('genNote').textContent=(mode==='preview'?'予告ができました。':'できました。')+(quietHits?`引用しない材料・背景に近い文を${quietHits}つ省きました。`:'');$('genProg').textContent='';
   }catch(err){$('genNote').textContent=err?.code==='rate_limited'?'混み合っています。少し待ってからもう一度押してください。':'作れませんでした（'+(err?.code||err?.message||'')+'）。'}
   finally{busy=false;$('genBtn').disabled=$('pvBtn').disabled=false}
 }
