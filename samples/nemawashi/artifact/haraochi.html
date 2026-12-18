@@ -506,7 +506,8 @@ function scrubQuiet(out,quiet,open,keep){
   const fix=str=>{const parts=String(str).split(/(?<=。)/);const kept=parts.filter(x=>!leak(x));hits+=parts.length-kept.length;return kept.join('')};
   const skip=new Set(['src','role','to','id','roles','agenda','by',...(keep||[])]);
   const main=['text','what','decide','pivot'];
-  const walk=v=>{if(Array.isArray(v))return v.map(walk).filter(x=>!(x&&typeof x==='object'&&!Array.isArray(x)&&main.some(k=>k in x&&k!=='pivot'&&x[k]==='')));
+  // 議題そのもの（decide や checks を持つ項目）は、中身が落ちても項目ごとは消さない
+  const walk=v=>{if(Array.isArray(v))return v.map(walk).filter(x=>!(x&&typeof x==='object'&&!Array.isArray(x)&&!('decide' in x||'checks' in x)&&main.some(k=>k in x&&x[k]==='')));
     if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,skip.has(k)?x:walk(x)]));
     return typeof v==='string'?fix(v):v};
   return {out:walk(out),hits};
