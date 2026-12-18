@@ -7,14 +7,14 @@
 - プラグインの版：0.22.0
 - [企画メモ](docs/bocchi/01-concept.md)
 - [夜の代理会議の手順](docs/bocchi/nightly-meeting.md)（定時タスクが使う）
-- 意思決定ログ：[代理会議を先に確かめる](decisions/01-agent-meeting-first.md)／[夜は定時タスクで](decisions/02-nightly-by-scheduled-task.md)
+- 意思決定ログ：[代理会議を先に確かめる](decisions/01-agent-meeting-first.md)／[夜は定時タスクで](decisions/02-nightly-by-scheduled-task.md)／[売り物は根回しそのもの](decisions/03-sell-nemawashi-itself.md)
 - 試作品：[artifact/nemawashi.html](artifact/nemawashi.html)（Claude のアーティファクトアプリ。`artifact/test/e2e.js` でモックの記録を使って動きを確かめる）
 
 ## 試作品の記録
 
 | 場所 | 中身 | 書く人 |
 |---|---|---|
-| `meta/config` | 議題、理由、分割の目安 | 参加者 |
+| `meta/config` | 議題、理由、出る役、題材にする対立、買う人、持ち帰りたいもの（選択式）、分割の目安 | 参加者 |
 | `wills/<役>` | 役ごとの想い（前の版を `prev` に残す） | 参加者 |
-| `reports/<日付>` | 代理会議のレポート（論点の状態、問い、記録） | 持ち主（夜の定時タスク）だけ |
+| `reports/<日付>` | 代理会議のレポート（論点の状態、問い、記録。探索の回は形の比較 `forms`、買わない理由 `objections`、財布 `buyers`、現場で確かめる問い `fieldQuestions` も） | 持ち主（夜の定時タスク）だけ |
 | `reactions/<日付>__<役>` | 朝の行動（読んだ、受け入れる／書き直す／異議） | 参加者 |

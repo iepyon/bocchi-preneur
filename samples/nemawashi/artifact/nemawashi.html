@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>根回し</title>
-<meta name="claude:search" content="根回しは、関係者がそれぞれの想い（背景・意図・目的・制約・譲れないこと・譲れること）を書いておくと、夜のあいだにAIの代理エージェントが議題について話し合い、朝に論点ごとの合意状態のレポートが届く根回しアプリ。論点は合意・対立・未議論・分割すべきに色分けされ、日ごとの推移を棒で見られる。読んだ人は受け入れる・書き直す・異議を記録できる。代理会議、AI根回し、合意形成の朝刊。">
+<meta name="claude:search" content="根回しは、関係者がそれぞれの想い（背景・意図・目的・制約・譲れないこと・譲れること）を書いておくと、夜のあいだにAIの代理エージェントが議題について話し合い、朝に論点ごとの合意状態のレポートが届く根回しアプリ。論点は合意・対立・未議論・分割すべきに色分けされ、日ごとの推移を棒で見られる。読んだ人は受け入れる・書き直す・異議を記録できる。議題の設定では、出る役、題材にする対立、買う人、持ち帰りたいものを選ぶ。探索の回では、課題に合う形の比較、買わない理由、現場で確かめる問いも出る。代理会議、AI根回し、合意形成の朝刊。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +98,18 @@ form.will label span{font-weight:400;font-size:13px;color:var(--sub)}
 .sample{display:inline-block;font-size:13px;background:var(--split);color:#fff;padding:2px 8px;border-radius:3px;margin-bottom:8px}
 .status{font-size:13px;color:var(--sub);min-height:1.4em}
 #conn:empty{display:none}
+fieldset{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 16px}
+legend{font-weight:600;padding:0 4px}
+fieldset label{display:flex!important;align-items:center;gap:6px;font-weight:400!important;min-height:44px}
+fieldset input{min-height:0;width:20px;height:20px}
+fieldset .lay{flex-basis:100%;font-size:13px;color:var(--sub);margin-top:4px}
+.ex{background:var(--panel)}
+.form{display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid var(--rule);padding:12px;margin-bottom:10px}
+.form .k{font:700 32px/1 "Inter Tight",sans-serif;grid-row:span 3}
+.form[data-top=true]{border:2px solid var(--red)}
+.form .v{font-size:14px;color:var(--sub)}
+.obj{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:10px;align-items:center;margin-bottom:8px}
+.obj .bar i{background:var(--conf)}
 footer{background:var(--panel);font-size:13px;color:var(--sub)}
 </style>
 </head>
@@ -143,6 +155,13 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
   </div>
 </div></section>
 
+<section class="view band ex" id="v-report3" hidden><div class="wrap">
+  <div class="cols">
+    <div><h2>課題に合う形</h2><div id="xForms"></div></div>
+    <div><h2>買わない理由</h2><div id="xObj"></div><h2 style="margin-top:24px">財布の持ち主</h2><div id="xBuy"></div></div>
+  </div>
+  <h2 style="margin-top:24px">現場で確かめる問い</h2><div id="xQ"></div>
+</div></section>
 <section class="view band" id="v-wills" hidden><div class="wrap">
   <h2>それぞれの想い</h2>
   <p class="note">代理エージェントは、ここに書かれたことだけを根拠に話します。書いていないことは「本人に確かめる」として朝のレポートに戻ってきます。</p>
@@ -177,6 +196,10 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
   <form class="will" id="cfgForm">
     <label for="cTopic">議題（ひとつの問い）<span>例：来期、このプロダクトに何を期待するか</span><input id="cTopic"></label>
     <label for="cWhy">なぜ今これを揃えたいか<textarea id="cWhy"></textarea></label>
+    <fieldset id="cRoles"><legend>出る役</legend></fieldset>
+    <fieldset id="cConf"><legend>題材にする対立</legend></fieldset>
+    <fieldset id="cBuyer"><legend>買ってもらえるかを確かめる相手</legend></fieldset>
+    <fieldset id="cExp"><legend>この回で持ち帰りたいもの</legend></fieldset>
     <label for="cSplit">分割を勧める目安（同じ論点が対立のまま続いた日数）<input id="cSplit" type="number" min="1" max="30" value="5"></label>
     <div class="row"><button class="pri" type="submit">保存する</button><span class="status" id="cStatus"></span></div>
   </form>
@@ -188,20 +211,31 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 {
-const ROLES=[
+const CATALOG=[
   {id:'honbucho',role:'本部長',layer:'事業戦略'},
   {id:'fukuhonbucho',role:'関連副本部長',layer:'事業戦略'},
   {id:'jigyokikaku',role:'事業企画',layer:'事業戦略'},
   {id:'eigyo',role:'営業',layer:'事業戦略'},
   {id:'hinsho',role:'品証',layer:'事業戦略'},
   {id:'cpo',role:'CPO',layer:'プロダクト戦略'},
+  {id:'ux',role:'UX',layer:'プロダクト戦略'},
+  {id:'senmonka',role:'専門家',layer:'プロダクト戦略'},
+  {id:'dairiten',role:'販売代理店',layer:'プロダクト戦略'},
+  {id:'unyo',role:'運用',layer:'プロダクト戦略'},
+  {id:'po',role:'PO',layer:'デリバリー'},
+  {id:'scrum',role:'スクラムチーム',layer:'デリバリー'},
 ];
+const DEFAULT_ROLES=['honbucho','fukuhonbucho','jigyokikaku','eigyo','hinsho','cpo'];
+const CONFLICTS=['売上目標 vs 開発の容量','本部の戦略 vs 現場の運用負荷','短期の数字 vs 中長期の投資','部分最適 vs 全体最適'];
+const BUYERS=['全部比べる','決裁者（本部長）','事業企画・PMO','現場の部門予算'];
+const EXPECTS=['課題に合う形の候補','買わない理由','払う額と条件','現場で確かめる問い'];
+let ROLES=CATALOG.filter(r=>DEFAULT_ROLES.includes(r.id));
 const ST=['合意','対立','分割すべき','未議論'];
 const STC={合意:'var(--agree)',対立:'var(--conf)',分割すべき:'var(--split)',未議論:'var(--open)'};
 const FIELDS=[['background','fBg'],['intent','fIntent'],['goal','fGoal'],['constraints','fCons'],['mustKeep','fKeep'],['canGive','fGive']];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const roleName=id=>(ROLES.find(r=>r.id===id)||{}).role||String(id||'');
+const roleName=id=>(CATALOG.find(r=>r.id===id)||{}).role||String(id||'');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmtDate=s=>{const [y,m,d]=String(s).split('-').map(Number);if(!d)return esc(s);const w='日月火水木金土'[new Date(y,m-1,d).getDay()];return m+'月'+d+'日（'+w+'）'};
 
@@ -217,16 +251,18 @@ const SAMPLE={id:'sample',date:'見本',topic:'来期、このプロダクトに
 
 let db=null,user=null,me='';
 try{me=localStorage.getItem('nw.me')||''}catch(e){me=''}
-let cfg={},wills={},reports=[],reactions={},sel=null,editing=null,canWrite=true;
+let wills={},reports=[],reactions={},sel=null,editing=null,canWrite=true;
 
 /* ---- views ---- */
 function route(){const v=(location.hash||'#report').slice(1);const ok=['report','wills','trend','setup'].includes(v)?v:'report';
-  document.querySelectorAll('.view').forEach(s=>s.hidden=!(s.id==='v-'+ok||(ok==='report'&&s.id==='v-report2')));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=!(s.id==='v-'+ok||(ok==='report'&&s.id==='v-report2')||(ok==='report'&&s.id==='v-report3'&&s.dataset.has==='1')));
   document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',route);
 
-$('meSel').innerHTML='<option value="">見るだけ</option>'+ROLES.map(r=>`<option value="${r.id}">${esc(r.role)}</option>`).join('');
-$('meSel').value=me;
+function applyRoles(){const ids=Array.isArray(cfg.roles)&&cfg.roles.length?cfg.roles:DEFAULT_ROLES;ROLES=CATALOG.filter(r=>ids.includes(r.id));
+  $('meSel').innerHTML='<option value="">見るだけ</option>'+ROLES.map(r=>`<option value="${r.id}">${esc(r.role)}</option>`).join('');
+  $('meSel').value=ROLES.some(r=>r.id===me)?me:'';}
+let cfg={};applyRoles();
 $('meSel').addEventListener('change',e=>{me=e.target.value;try{localStorage.setItem('nw.me',me)}catch(_){};renderReport();markRead()});
 
 /* ---- report ---- */
@@ -253,6 +289,14 @@ function renderReport(){
     return `<div class="ask" data-mine="${mine}"><div class="r">${esc(roleName(a.role))}へ</div><p style="margin:4px 0 0">${esc(a.question)}</p>
     ${mine&&r!==SAMPLE?`<div class="act" data-role="${esc(a.role)}">${['受け入れる','書き直す','異議'].map(s=>`<button type="button" data-st="${s}" aria-pressed="${rx.stance===s}">${s}</button>`).join('')}
       <input id="note-${ix}" placeholder="ひとこと（任意）" value="${esc(rx.note||'')}" aria-label="ひとこと"></div>`:rx.stance?`<p class="note">→ ${esc(rx.stance)}${rx.note?'：'+esc(rx.note):''}</p>`:r===SAMPLE?'':`<p class="note">${rx.readAt?'読んだ・まだ返事なし':'まだ読まれていない'}</p>`}</div>`}).join(''):'<div class="empty">今朝の問いはありません。</div>';
+  const forms=Array.isArray(r.forms)?r.forms:[],objs=Array.isArray(r.objections)?r.objections:[],qs=Array.isArray(r.fieldQuestions)?r.fieldQuestions:[],buys=Array.isArray(r.buyers)?r.buyers:[];
+  const x=$('v-report3');x.dataset.has=(forms.length||objs.length||qs.length)?'1':'0';if((location.hash||'#report')==='#report')x.hidden=x.dataset.has!=='1';
+  const top=Math.max(0,...forms.map(f=>Number(f.votes)||0));
+  $('xForms').innerHTML=forms.map(f=>`<div class="form" data-top="${(Number(f.votes)||0)===top&&top>0}"><div class="k">${esc(f.key)}</div><b>${esc(f.name)}</b><div class="v">選んだ役 ${Number(f.votes)||0}　効く対立：${esc((f.fits||[]).join('、')||'なし')}</div><div>${esc(f.summary)}</div></div>`).join('');
+  const om=Math.max(1,...objs.map(o=>(o.roles||[]).length));
+  $('xObj').innerHTML=objs.map(o=>`<div class="obj"><div><b>${esc(o.text)}</b><div class="note">${(o.roles||[]).map(x=>esc(roleName(x))).join('、')}</div></div><div class="bar" role="img" aria-label="${(o.roles||[]).length}役"><i style="width:${(o.roles||[]).length/om*100}%"></i></div></div>`).join('');
+  $('xBuy').innerHTML=buys.map(b=>`<p style="margin:0 0 8px"><b>${esc(roleName(b.role))}</b>：${esc(b.stance)}${b.condition?`<br><span class="note">条件：${esc(b.condition)}</span>`:''}</p>`).join('');
+  $('xQ').innerHTML=qs.length?`<div class="grid">${qs.map(q=>`<div class="ask"><div class="r">${esc(roleName(q.role))}に聞く</div><p style="margin:4px 0 0">${esc(q.question)}</p></div>`).join('')}</div>`:'';
   $('rLog').innerHTML=(r.transcript||[]).map(l=>{const fac=l.who==='進行役';return `<p class="${fac?'fac':''}"><b>${esc(fac?'進行役':roleName(l.who))}</b>${esc(l.text)}</p>`}).join('')||'<p class="note">記録はありません。</p>';
 }
 $('dates').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;sel=b.dataset.d;renderReport();markRead()});
@@ -300,14 +344,25 @@ function renderTrend(){
 }
 
 /* ---- setup ---- */
+function renderSetup(){
+  const on=(arr,v)=>Array.isArray(arr)&&arr.includes(v);
+  const roleIds=Array.isArray(cfg.roles)&&cfg.roles.length?cfg.roles:DEFAULT_ROLES;
+  let html='<legend>出る役</legend>',lay='';
+  CATALOG.forEach(r=>{if(r.layer!==lay){lay=r.layer;html+=`<div class="lay">${esc(lay)}</div>`}html+=`<label><input type="checkbox" id="cr-${r.id}" value="${r.id}" ${roleIds.includes(r.id)?'checked':''}>${esc(r.role)}</label>`});
+  $('cRoles').innerHTML=html;
+  $('cConf').innerHTML='<legend>題材にする対立</legend>'+CONFLICTS.map((c,i)=>`<label><input type="checkbox" id="cc-${i}" value="${esc(c)}" ${on(cfg.conflicts,c)?'checked':''}>${esc(c)}</label>`).join('');
+  $('cBuyer').innerHTML='<legend>買ってもらえるかを確かめる相手</legend>'+BUYERS.map((c,i)=>`<label><input type="radio" name="buyer" id="cb-${i}" value="${esc(c)}" ${cfg.buyer===c?'checked':''}>${esc(c)}</label>`).join('');
+  $('cExp').innerHTML='<legend>この回で持ち帰りたいもの</legend>'+EXPECTS.map((c,i)=>`<label><input type="checkbox" id="ce-${i}" value="${esc(c)}" ${on(cfg.expect,c)?'checked':''}>${esc(c)}</label>`).join('');
+}
+const picked=id=>[...$(id).querySelectorAll('input:checked')].map(i=>i.value);
 $('cfgForm').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('cStatus').textContent='保存先につながっていません。';return}
-  const body={topic:$('cTopic').value.trim(),why:$('cWhy').value.trim(),splitAfterDays:Math.max(1,Math.min(30,Number($('cSplit').value)||5)),updatedAt:new Date().toISOString()};
+  const body={topic:$('cTopic').value.trim(),why:$('cWhy').value.trim(),roles:picked('cRoles'),conflicts:picked('cConf'),buyer:picked('cBuyer')[0]||'',expect:picked('cExp'),splitAfterDays:Math.max(1,Math.min(30,Number($('cSplit').value)||5)),updatedAt:new Date().toISOString()};
   if(!cfg.startedOn)body.startedOn=today();else body.startedOn=cfg.startedOn;
   $('cStatus').textContent='保存しています…';
-  try{await db.doc('meta/config').set(body);cfg=body;$('cStatus').textContent='保存しました。';renderReport()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
+  try{await db.doc('meta/config').set(body);cfg=body;applyRoles();$('cStatus').textContent='保存しました。';renderReport();renderRoles()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
 
 /* ---- data ---- */
-route();renderReport();renderRoles();renderTrend();
+route();renderSetup();renderReport();renderRoles();renderTrend();
 (async()=>{
   db=await window.claude?.use?.('db')??null;user=await window.claude?.use?.('user')??null;
   if(!db){$('conn').textContent='保存先につながっていません。claude.ai にログインして開くと、想いを書いて記録できます。';return}
@@ -315,7 +370,7 @@ route();renderReport();renderRoles();renderTrend();
   let first=true;const timer=setTimeout(()=>{$('conn').textContent='保存先にまだ届きません。少し待つか、開き直してください。'},10000);
   const done=snap=>{if(!snap.metadata.fromCache&&first){first=false;clearTimeout(timer);if(canWrite)$('conn').textContent=''}};
   const fail=e=>{clearTimeout(timer);$('conn').textContent='読み込めませんでした（'+(e?.code||'')+'）。'};
-  db.doc('meta/config').onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};if(!s.metadata.fromCache){$('cTopic').value=cfg.topic||'';$('cWhy').value=cfg.why||'';$('cSplit').value=cfg.splitAfterDays||5}renderReport()},fail);
+  db.doc('meta/config').onSnapshot(s=>{cfg=s.exists?{...s.data()}:{};applyRoles();if(!s.metadata.fromCache){$('cTopic').value=cfg.topic||'';$('cWhy').value=cfg.why||'';$('cSplit').value=cfg.splitAfterDays||5;renderSetup()}renderReport();renderRoles()},fail);
   db.collection('wills').onSnapshot(s=>{wills={};s.docs.forEach(d=>wills[d.id]={...d.data()});renderRoles()},fail);
   db.collection('reports').onSnapshot(s=>{done(s);reports=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?1:-1);if(sel&&!reports.some(r=>r.id===sel))sel=null;renderReport();renderTrend();markRead()},fail);
   db.collection('reactions').onSnapshot(s=>{reactions={};s.docs.forEach(d=>reactions[d.id]={...d.data()});renderReport();renderTrend()},fail);
