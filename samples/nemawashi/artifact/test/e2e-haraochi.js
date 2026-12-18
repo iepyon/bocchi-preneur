@@ -1,0 +1,36 @@
+// 根回し腹落ちを、モックの db と sample で一通り動かして確かめる。node e2e-haraochi.js [出力先]
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const html = 'file://' + path.resolve(__dirname, '../haraochi.html');
+const mock = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8');
+const out = process.argv[2] || __dirname;
+const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async()=>({items:[{agenda:'機能の約束',decide:'約束するか',wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 760, height: 1000 } });
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.addInitScript(mock);
+  await p.addInitScript(fakeSample);
+  await p.goto(html);
+  await p.waitForTimeout(500);
+  const sample = await p.isVisible('.sample');
+  await p.evaluate(() => localStorage.setItem('mockdb', JSON.stringify({ 'meta/config': { meeting: { title: '本部会議', date: '2027-01-15', agenda: ['機能の約束'] }, roles: ['honbucho', 'cpo', 'scrum', 'ux'], decider: 'honbucho' } })));
+  await p.goto(html + '#inputs'); await p.reload(); await p.waitForTimeout(500);
+  await p.fill('#m-scrum-text', '容量の3割が負債'); await p.click('[data-add="scrum"]'); await p.waitForTimeout(300);
+  const mats = await p.$$eval('.mat', (e) => e.length);
+  await p.goto(html + '#brief'); await p.reload(); await p.waitForTimeout(300);
+  await p.click('#genBtn'); await p.waitForTimeout(800);
+  await p.selectOption('#meSel', 'honbucho'); await p.waitForTimeout(300);
+  await p.click('[data-new]'); await p.waitForTimeout(300);
+  const mark = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['marks/2027-01-15__honbucho']);
+  await p.screenshot({ path: path.join(out, 'haraochi.png'), fullPage: true });
+  await p.goto(html + '#record'); await p.waitForTimeout(300);
+  const kpi = await p.textContent('#kpi');
+  const p2 = await b.newPage({ viewport: { width: 380, height: 800 } });
+  await p2.addInitScript(mock); await p2.goto(html); await p2.waitForTimeout(300);
+  const wide = await p2.evaluate(() => document.documentElement.scrollWidth);
+  console.log(JSON.stringify({ sample, mats, mark, kpi, wide, errs }, null, 1));
+  await b.close();
+})();
