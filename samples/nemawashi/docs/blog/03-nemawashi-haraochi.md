@@ -29,6 +29,8 @@ Nemawashi Haraochi（根回し腹落ち）は、この「揃っていないこ�
 
 新しく書類を作る必要はありません。いまある資料を貼るだけです。
 
+試作のアプリは、こちらで触れます：[Nemawashi Haraochi（試作）](https://claude.ai/artifact/16sGEttZU38dj3ScsKPzPa)。まだ1枚がないときは、見本の1枚が出ます。
+
 ## 魅力1：決める人が、会議の前に「知らなかった」を見つける
 
 いちばんの魅力はここです。
@@ -116,3 +118,6 @@ Nemawashi Haraochi は、どの案がよいかを勧めません。合意か対�
 - 決める人が2回続けて読まなければ、**やめます**。
 
 会議の時間を「揃える」ためではなく、「決める」ために使えるか。それを一緒に確かめてくれる方を待っています。
+
+- 試作のアプリ：[Nemawashi Haraochi（試作）](https://claude.ai/artifact/16sGEttZU38dj3ScsKPzPa)
+- 開発の記録をまとめた記事：[Nemawashi Haraochi 開発ブログ](https://claude.ai/artifact/Qi45XnAYo91azVoyW65cCG)
