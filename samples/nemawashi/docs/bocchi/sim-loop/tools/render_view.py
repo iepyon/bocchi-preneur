@@ -15,7 +15,7 @@ def S(s):
     return f"〔出典：{'・'.join(names)}〕"
 if pv:
     L += [f"# 予告（会議の1週間前に届いた）", '## 会議の前にやること（宛先つき）']
-    L += [f"{i}. {nm(t.get('to'))}に　{t['what']}　期限：{t.get('by','')}（議題{t.get('agenda','')}）" for i, t in enumerate(pv.get('todo', []), 1)]
+    L += [f"{i}. {nm(t.get('to'))}に　{t['what']}　期限：{t.get('by','')}（議題{t.get('agenda','')}）　まだ" + (' [済んだ]' if t.get('to') == me else '') + "" for i, t in enumerate(pv.get('todo', []), 1)]
     for k, it in enumerate(pv.get('items', []), 1):
         L += [f"### 議題 {k}　{it['agenda']}"] + [f"- {c['text']} {S(c['src'])} [知らなかった]" for c in it.get('checks', [])]
     L += ['', '---', '']
@@ -29,6 +29,7 @@ myC = [str(k) for k, it in enumerate(b['items'], 1) if any(me in c['roles'] for 
 myV = any(v['role'] == me for v in b.get('voices', []))
 myG = [g for g in b.get('gaps', []) if g.get('role') == me]
 isD = me == json.load(open(os.path.join(d, 'scenario.json'))).get('decider')
+if b.get('order'): L += [f"**決める順：{b['order']}**"]
 L += [f"### あなたの分（{nm(me)}）", '- ' + ('あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) if myT else ('宛先つきのやることはありません（出せそうな材料は下に）。' if myG else 'あなたにやることはありません。')),
       '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or ('あなたの立場は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません' if isD else 'まだ載っていません'))]
 if myG: L += ['- あなたが出せそうだと挙がっている材料：' + '／'.join(g['what'] + (f"（議題{g['agenda']}）" if g.get('agenda') else '') for g in myG) + '。会議の前に、材料と立場のタブに貼ってください。']
