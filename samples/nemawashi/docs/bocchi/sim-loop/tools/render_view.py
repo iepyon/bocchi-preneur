@@ -40,6 +40,7 @@ if b.get('todoChanges'): L += [f"予告から変わったこと：{b['todoChange
 if b.get('voices'): L += ['### 各役から、いちばん伝えたいこと'] + [f"- {nm(v['role'])}：{v['text']} {S(v.get('src',''))}" for v in b['voices']]
 if b.get('across'): L += ['### 議題をまたいで取り合っているもの'] + [f"- {a['text']} {S(a.get('src',''))}" for a in b['across']]
 L += ['（議題の文は世話役が書いたもの）']
+if isD: L += ['決裁者の読み終わりの目安：各議題の太字の問い・期限・分かれ目・確かめることまで。「詳しく」は、ぶつかる点と選択肢を見たい議題だけ。']
 for k, it in enumerate(b['items'], 1):
     L += [f"### 議題 {k}　{it['agenda']}　（決裁者：詳しくはまだ開いていない）", f"**{it.get('decide','')}**"] + ([f"期限：{it['deadline']}"] if it.get('deadline') else []) + ([f"決めないと：{it['ifNot']}"] if it.get('ifNot') else []) + ([f"分かれ目：{it['pivot']}"] if it.get('pivot') else [])
     L += [f"{j}. {c['text']} {S(c['src'])} [知らなかった]" for j, c in enumerate(it.get('checks', []), 1)]
@@ -49,7 +50,7 @@ for k, it in enumerate(b['items'], 1):
     L += [f"### ▶ 議題 {k} を詳しく", '誰が、何を、なぜ求めているか']
     L += [f"- {nm(w['role'])}：{w['text']} {S(w['src'])}" + (' [自分の考えではない]' if w['role'] == me else '') for w in it.get('wants', [])]
     L += ['ぶつかる点'] + [f"- {' ⇄ '.join(nm(r) for r in c['roles'])}：{c['text']} {S(c['src'])} [知らなかった]" for c in it.get('clashes', [])]
-    L += ['引き換えの選択肢（AIはどれも勧めません）'] + [f"- {o['text']}　得るもの：{o['gives']}　失うもの：{o['costs']}" for o in it.get('options', [])] + ['']
+    L += ['引き換えの選択肢（AIはどれも勧めません）'] + [f"- {o['text']}" + (f"（{'・'.join(nm(r) for r in o.get('by', []))}の案）" if o.get('by') else '') + (' [自分の考えではない]' if me in o.get('by', []) else '') + f"　得るもの：{o['gives']}　失うもの：{o['costs']}" for o in it.get('options', [])] + ['']
 L += [f"### ▶ 足りない材料（{len(b.get('gaps', []))}件）"] + [f"- {('議題' + str(g['agenda']) + '　') if g.get('agenda') else ''}{g['what']}{('　これがないと：' + g['for']) if g.get('for') else ''}　（{'出せそうな役：' + nm(g['role']) if g.get('role') else '出せる役は未定'}）" for g in sorted(b.get('gaps', []), key=lambda g: int(g.get('agenda') or 99))]
 L += ['', '〔出典：…〕は押すと、出典の全文と元の材料の冒頭160字（「引用しない」材料は出ない）が開く。']
 open(out, 'w').write('\n'.join(L))
