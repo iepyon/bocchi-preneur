@@ -27,8 +27,12 @@ myT = [t for t in b.get('todo', []) if t.get('to') == me]
 myW = [str(k) for k, it in enumerate(b['items'], 1) if any(w['role'] == me for w in it.get('wants', []))]
 myC = [str(k) for k, it in enumerate(b['items'], 1) if any(me in c['roles'] for c in it.get('clashes', []))]
 myV = any(v['role'] == me for v in b.get('voices', []))
-L += [f"### あなたの分（{nm(me)}）", '- ' + ('あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) if myT else 'あなたにやることはありません。'),
+myG = [g for g in b.get('gaps', []) if g.get('role') == me]
+isD = me == json.load(open(os.path.join(d, 'scenario.json'))).get('decider')
+L += [f"### あなたの分（{nm(me)}）", '- ' + ('あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) if myT else ('宛先つきのやることはありません（出せそうな材料は下に）。' if myG else 'あなたにやることはありません。')),
       '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or 'まだ載っていません')]
+if myG: L += ['- あなたが出せそうだと挙がっている材料：' + '／'.join(g['what'] + (f"（議題{g['agenda']}）" if g.get('agenda') else '') for g in myG) + '。会議の前に、材料と立場のタブに貼ってください。']
+if isD and b.get('gaps'): L += [f"- まだ届いていない材料：{len(b['gaps'])}件（いちばん下の「足りない材料」に、議題と出せそうな役つきで出ています）。"]
 if ab: L += ['- あなたは会議に出ません。あなたの行は決裁者の画面にも同じ形で出ます。決裁者が議題の詳しくを開いたかは、各議題の横に出ます。']
 L += ['- 会議のあと、決まったことはこの画面のいちばん上に出ます。', '### 会議の前にやること（宛先つき）']
 L += [f"{i}. {nm(t.get('to'))}に　{t['what']}　期限：{t.get('by','')}（議題{t.get('agenda','')}）" for i, t in enumerate(b.get('todo', []), 1)]
@@ -46,6 +50,6 @@ for k, it in enumerate(b['items'], 1):
     L += [f"- {nm(w['role'])}：{w['text']} {S(w['src'])}" + (' [自分の考えではない]' if w['role'] == me else '') for w in it.get('wants', [])]
     L += ['ぶつかる点'] + [f"- {' ⇄ '.join(nm(r) for r in c['roles'])}：{c['text']} {S(c['src'])} [知らなかった]" for c in it.get('clashes', [])]
     L += ['引き換えの選択肢（AIはどれも勧めません）'] + [f"- {o['text']}　得るもの：{o['gives']}　失うもの：{o['costs']}" for o in it.get('options', [])] + ['']
-L += [f"### ▶ 足りない材料（{len(b.get('gaps', []))}件）"] + [f"- {g['what']}　（{'出せそうな役：' + nm(g['role']) if g.get('role') else '出せる役は未定'}）" for g in b.get('gaps', [])]
+L += [f"### ▶ 足りない材料（{len(b.get('gaps', []))}件）"] + [f"- {('議題' + str(g['agenda']) + '　') if g.get('agenda') else ''}{g['what']}{('　これがないと：' + g['for']) if g.get('for') else ''}　（{'出せそうな役：' + nm(g['role']) if g.get('role') else '出せる役は未定'}）" for g in sorted(b.get('gaps', []), key=lambda g: int(g.get('agenda') or 99))]
 L += ['', '〔出典：…〕は押すと、出典の全文と元の材料の冒頭160字（「引用しない」材料は出ない）が開く。']
 open(out, 'w').write('\n'.join(L))
