@@ -1,24 +1,12 @@
-// アプリと同じ scrubQuiet を、DIR の preview.json / brief.json にかける。
+// アプリと同じ後処理（finishBrief：漏れ止め・議題の穴埋め・重なる足りない材料の除去）を DIR/brief.json にかける。
+// 後処理の前の出力は DIR/brief.raw.json に残す（すでにあれば、そこから処理し直す）。
 // node scrub.js DIR
-const fs=require('fs'),path=require('path');
-const html=fs.readFileSync(path.join(__dirname,'../../../../artifact/haraochi.html'),'utf8');
-const src=html.split('/*SCRUB-START*/')[1].split('/*SCRUB-END*/')[0];
-const scrubQuiet=new Function(src+';return scrubQuiet')();
-const dir=process.argv[2];
-const sc=JSON.parse(fs.readFileSync(path.join(dir,'scenario.json'),'utf8'));
-const Q=[],O=[...sc.agenda];
-for(const r of sc.roles){const j=JSON.parse(fs.readFileSync(path.join(dir,r.id+'.json'),'utf8'));
-  (j.materials||[]).forEach(m=>{(m.quiet?Q:O).push(m.text)});
-  const st=j.stance||{};O.push(st.wants||'',st.mustKeep||'',st.canTrade||'');
-  if(st.background&&st.bgQuiet!==false)Q.push({text:st.background,n:14})}
-const D=JSON.parse(fs.readFileSync(path.join(dir,sc.decider+'.json'),'utf8')).stance||{};
-const DN=(sc.roles.find(r=>r.id===sc.decider)||{}).name||sc.decider;
-const DQ=[D.wants,D.mustKeep,D.canTrade].filter(Boolean).map(t=>({text:t,n:10})).concat([{re:new RegExp(DN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(の|が)(立場|求め|譲れ|引き換え|手札|本音)')}]),DO=[...sc.agenda];
-for(const r of sc.roles){if(r.id===sc.decider)continue;const j=JSON.parse(fs.readFileSync(path.join(dir,r.id+'.json'),'utf8'));
-  (j.materials||[]).forEach(m=>{if(!m.quiet)DO.push(m.text)});const st=j.stance||{};DO.push(st.wants||'',st.mustKeep||'',st.canTrade||'')}
-for(const f of ['preview.json','brief.json']){const p=path.join(dir,f);if(!fs.existsSync(p))continue;
-  const raw=fs.readFileSync(p,'utf8');if(!fs.existsSync(p.replace('.json','.raw.json')))fs.writeFileSync(p.replace('.json','.raw.json'),raw);
-  const a=scrubQuiet(JSON.parse(raw),Q,O);
-  const b=scrubQuiet(a.out,DQ,DO,['decide','pivot','checks']);
-  const o=b.out;if(f==='brief.json'){o.items=Array.isArray(o.items)?o.items:[];sc.agenda.forEach((g,i)=>{if(!o.items[i])o.items[i]={agenda:g,checks:[]}})}
-  fs.writeFileSync(p,JSON.stringify(o,null,1));console.log(f,'removed',a.hits,'decider',b.hits)}
+const fs = require('fs'), path = require('path'), { code, load } = require('./load');
+const finishBrief = new Function(code('SCRUB') + ';return finishBrief')();
+const dir = process.argv[2], p = path.join(dir, 'brief.json'), raw = path.join(dir, 'brief.raw.json');
+if (!fs.existsSync(raw)) fs.copyFileSync(p, raw);
+const { sc, stances, materials } = load(dir);
+const r = finishBrief(JSON.parse(fs.readFileSync(raw, 'utf8')), { mats: materials, st: stances, ag: sc.agenda, decider: sc.decider });
+const { quietHits, ...brief } = r;
+fs.writeFileSync(p, JSON.stringify(brief, null, 1));
+console.log('brief.json removed', quietHits);

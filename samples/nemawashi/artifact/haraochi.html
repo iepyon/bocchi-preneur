@@ -82,12 +82,6 @@ details.ag>summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:
 .chk{margin:0 0 4px;padding-left:1.4em}.chk li{margin:0 0 4px}
 .srcd{display:inline}.srcd>summary{display:inline;cursor:pointer;font-size:13px;color:var(--sub);text-decoration:underline dotted}
 .srcd[open]>p{display:block;font-size:13px;color:var(--sub);background:var(--panel);padding:6px 8px;margin:4px 0}
-.map{overflow-x:auto}
-.map table{border-collapse:collapse;min-width:640px;width:100%}
-.map th,.map td{border:1px solid var(--rule);padding:8px;vertical-align:top;font-size:14px;text-align:left}
-.map th{background:var(--panel)}
-.map td.hit{outline:3px solid var(--red);outline-offset:-3px}
-.map .lay{font-size:12px;color:var(--sub);display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--rule);padding:12px}
 .card h3{font-size:18px}.card .l{font-size:13px;color:var(--sub)}
@@ -119,11 +113,6 @@ article.doc{max-width:860px;margin:0 auto}
 .doc .sim{display:inline-block;font-size:12px;background:#9a5b00;color:#fff;padding:1px 6px;border-radius:3px;vertical-align:2px}
 .toc{display:flex;gap:4px 14px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--rule);margin-bottom:12px}
 .toc a{flex:none;color:var(--ink);font-size:14px}
-.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
-.flow div{background:var(--card);border:1px solid var(--rule);border-top:5px solid var(--ink);padding:10px;font-size:14px;line-height:1.5}
-.flow div b{display:block;font-size:15px}
-.flow div.k{border-top-color:var(--red)}
-@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}}
 .bars .d{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin-bottom:6px;font-size:15px}
 .bars .bar i.z{background:var(--sub)}
 .doc table{border-collapse:collapse;width:100%;font-size:15px}
@@ -366,7 +355,7 @@ function renderBrief(){
   const nClash=items.reduce((a,i)=>a+arr(i.clashes).length,0),dm=isS?{}:mk(b.id,cfg.decider),newC=arr(dm.newClashes).length;
   $('bWhen').textContent=isS?'見本の1枚':`${b.title||''}　${fmt(b.id)}の会議のための1枚`;
   $('bBig').innerHTML=`${items.length}<small>件を決める</small>`;
-  const gapsX=arr(b.gaps).filter(g=>!arr(b.todo).some(t=>t.to&&t.to===g.role&&String(t.agenda||'')===String(g.agenda||''))),prep=arr(b.todo).length+gapsX.length;
+  const prep=arr(b.todo).length+arr(b.gaps).length;
   $('bNums').innerHTML=`<div><b>${items.reduce((a,i)=>a+arr(i.checks).length,0)}</b><span>確かめること</span></div><div><b style="color:var(--red)">${nClash}</b><span>ぶつかる点</span></div><div><b>${prep}</b><span>会議の前に揃えること</span></div>`;
   const dn=cfg.decider?rn(cfg.decider):'決裁者';
   $('bDecider').innerHTML=isS?'':`<p class="note" style="margin:0">${esc(dn)}：${dm.readAt?'読んだ（'+esc(new Date(dm.readAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'）':'まだ読んでいない'}　会議前に知らなかった点 <b>${newC}</b>件</p>`+
@@ -380,7 +369,7 @@ function renderBrief(){
     const names=[...new Set(CATALOG.filter(r=>s.includes(r.role)).map(r=>r.role))];
     return `<details class="srcd"><summary>出典${names.length?'：'+esc(names.join('・')):''}</summary><p>${esc(s)}</p>${ns.map(n=>{const x=b.sources[n];return `<p>${esc(rn(x.role))}の${esc(x.kind)}：${x.excerpt?esc(x.excerpt):'（引用しない設定の材料）'}</p>`}).join('')}</details>`};
   // 会議の前に揃えること：宛先つきのやることと、足りない材料を1か所に
-  const prepRows=arr(b.todo).map(t=>({to:t.to,what:t.what,by:t.by,agenda:t.agenda})).concat(gapsX.map(g=>({to:g.role,what:g.what+(g.for?'（ないと：'+g.for+'）':''),agenda:g.agenda,gap:true})));
+  const prepRows=arr(b.todo).map(t=>({to:t.to,what:t.what,by:t.by,agenda:t.agenda})).concat(arr(b.gaps).map(g=>({to:g.role,what:g.what+(g.for?'（ないと：'+g.for+'）':''),agenda:g.agenda,gap:true})));
   const prepHtml=prepRows.length?`<section><h3>会議の前に揃えること（宛先つき）</h3><ol class="chk">${prepRows.map(t=>`<li><b>${esc(t.to?rn(t.to):'出せる役は未定')}</b>　${esc(t.what)}<span class="note">${t.by?'　期限：'+esc(t.by):''}${t.agenda?'（議題'+esc(t.agenda)+'）':''}${t.gap?'　足りない材料':''}</span></li>`).join('')}</ol></section>`:'';
   let mineHtml='';
   if(me&&!isS){const myTodo=arr(b.todo).filter(t=>t.to===me),myGap=arr(b.gaps).filter(g=>g.role===me),ab=arr(cfg.absent).includes(me);
@@ -493,6 +482,19 @@ function scrubQuiet(out,quiet,open,keep){
     return typeof v==='string'?fix(v):v};
   return {out:walk(out),hits};
 }
+// 生成のあとの後処理を1か所に（アプリとシミュレーションの道具が同じものを使う）。
+// 1) 引用しない材料と背景を落とす 2) 決裁者の立場を、問い・分かれ目・確かめること以外から落とす
+// 3) 欠けた議題を議題の文で埋める 4) 宿題と同じ相手・同じ議題の「足りない材料」を外す
+function finishBrief(out0,{mats,st,ag,decider}){
+  const A=x=>Array.isArray(x)?x:[];
+  const {out:out1,hits:h1}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag));
+  const d=st.find(x=>x.id===decider),dq=d?[d.wants,d.mustKeep,d.canTrade].filter(Boolean).map(t=>({text:t,n:10})).concat([{re:new RegExp(d.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(の|が)(立場|求め|譲れ|引き換え|手札|本音)')}]):[];
+  const dOpen=mats.filter(m=>!m.quiet&&m.role!==decider).map(m=>m.text).concat(st.filter(x=>x.id!==decider).flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag);
+  const {out,hits:h2}=scrubQuiet(out1,dq,dOpen,['decide','pivot','checks']);
+  const items=A(out?.items);while(items.length<ag.length)items.push({agenda:ag[items.length],checks:[]});
+  const todo=A(out?.todo),gaps=A(out?.gaps).filter(g=>!todo.some(t=>t.to&&t.to===g.role&&String(t.agenda||'')===String(g.agenda||'')));
+  return {todo,items,gaps,quietHits:h1+h2};
+}
 /*SCRUB-END*/
 let sampler=null;
 async function generate(){
@@ -505,15 +507,9 @@ async function generate(){
   const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,absent:arr(cfg.absent)});
   try{
     const out0=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
-    const {out:out1,hits:qh1}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag));
-    // 決裁者の立場は、問い・分かれ目・確かめることにだけ使う。ほかの欄に同じ並び（10字）があれば落とす
-    const dst=st.find(x=>x.id===cfg.decider),dq=dst?[dst.wants,dst.mustKeep,dst.canTrade].filter(Boolean).map(t=>({text:t,n:10})).concat([{re:new RegExp(dst.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(の|が)(立場|求め|譲れ|引き換え|手札|本音)')}]):[];
-    const dOpen=mats.filter(m=>!m.quiet&&m.role!==cfg.decider).map(m=>m.text).concat(st.filter(x=>x.id!==cfg.decider).flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag);
-    const sc2=scrubQuiet(out1,dq,dOpen,['decide','pivot','checks']);const out=sc2.out,quietHits=qh1+sc2.hits;
+    const {todo,items,gaps,quietHits}=finishBrief(out0,{mats,st,ag,decider:cfg.decider});
     const sources={};mats.forEach(m=>{sources[m.n]={role:m.role,kind:m.kind,excerpt:m.quiet?'':m.text.replace(/\s+/g,' ').slice(0,160)}});
-    // 議題が欠けたら、議題の文だけで埋める（後処理や生成で議題が消えないように）
-    const items=arr(out?.items);while(items.length<ag.length)items.push({agenda:ag[items.length],checks:[]});
-    const body={title:mt.title||'',agendaCount:ag.length,todo:arr(out?.todo),items,gaps:arr(out?.gaps),sources,leadDays:Number(cfg.leadDays)||2,generatedAt:new Date().toISOString(),materialCount:mats.length,rolesWithInput:rs.filter(r=>mats.some(m=>m.role===r.id)||STANCE.some(([k])=>stances[r.id]?.[k])).length,roleCount:rs.length,quietHits};
+    const body={title:mt.title||'',agendaCount:ag.length,todo,items,gaps,sources,leadDays:Number(cfg.leadDays)||2,generatedAt:new Date().toISOString(),materialCount:mats.length,rolesWithInput:rs.filter(r=>mats.some(m=>m.role===r.id)||STANCE.some(([k])=>stances[r.id]?.[k])).length,roleCount:rs.length,quietHits};
     if(user){try{body.generatedBy=await user.id()}catch(_){}}
     await db.doc('briefs/'+mt.date).set(body);sel=mt.date;$('genNote').textContent='できました。'+(quietHits?`引用しない材料・背景に近い文を${quietHits}つ省きました。`:'');$('genProg').textContent='';
   }catch(err){$('genNote').textContent=err?.code==='rate_limited'?'混み合っています。少し待ってからもう一度押してください。':'作れませんでした（'+(err?.code||err?.message||'')+'）。'}

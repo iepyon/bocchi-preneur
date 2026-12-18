@@ -3,7 +3,7 @@
 import re, html, os
 H = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(H, '..', '..', 'docs', 'blog')
-POSTS = [('rehearsal', '01-rehearsal-driven.md', 'リハーサル駆動開発'), ('night-voice', '02-night-voice-dev.md', '夜、スマホで作る')]
+POSTS = [('rehearsal', '01-rehearsal-driven.md'), ('night-voice', '02-night-voice-dev.md')]
 
 def inline(s):
     s = html.escape(s, quote=False)
@@ -43,7 +43,7 @@ def conv(md):
     return title, date, '\n'.join(out), secs
 
 arts, tabs = [], []
-for pid, fn, short in POSTS:
+for pid, fn in POSTS:
     title, date, body, secs = conv(open(os.path.join(B, fn)).read())
     toc = ''.join(f'<a href="#{pid}" data-s="{pid}-s{i}">{html.escape(s)}</a>' for i, s in enumerate(secs))
     body = re.sub(r'id="s(\d+)"', lambda m: f'id="{pid}-s{m.group(1)}"', body)
