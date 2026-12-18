@@ -1,4 +1,4 @@
-// 根回し腹落ちを、モックの db と sample で一通り動かして確かめる。node e2e-haraochi.js [出力先]
+// Nemawashi Haraochiを、モックの db と sample で一通り動かして確かめる。node e2e-haraochi.js [出力先]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');

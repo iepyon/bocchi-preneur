@@ -24,10 +24,10 @@ myW = [str(k) for k, it in enumerate(items, 1) if any(w.get('role') == me for w 
 myC = [str(k) for k, it in enumerate(items, 1) if any(me in c.get('roles', []) for c in it.get('clashes', []))]
 L += [f"### あなたの分（{nm(me)}）"]
 if isD and not myT: L += ['- 会議であなたが決めること：' + '／'.join(f"議題{k}　{it.get('decide') or it['agenda']}" for k, it in enumerate(items, 1))]
-elif myT: L += ['- あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT)]
+elif myT: L += ['- あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) + ('。あなたが出せそうな材料：' + '／'.join(g['what'] for g in myG) if myG else '')]
 elif myG: L += ['- あなたが出せそうな材料：' + '／'.join(g['what'] for g in myG) + '。材料と立場のタブに貼ってください。']
 else: L += ['- あなたにやることはありません。']
-L += ['- ' + ('あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが貼った材料は、「1枚に引用しない」にしない限り、出典つきで全員に見えます。' if isD else 'あなたの行が載っているところ：' + ('、'.join(x for x in [('求めること（議題' + '・'.join(myW) + '）') if myW else '', ('ぶつかる点（議題' + '・'.join(myC) + '）') if myC else ''] if x) or 'まだ載っていません。材料か立場を足してください'))]
+L += ['- ' + ('あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが「1枚に引用しない」で貼った材料は、言葉も数字も出さず、要る話題だけをあなた宛ての確認として「会議の前に揃えること」に入れます。' if isD else 'あなたの行が載っているところ：' + ('、'.join(x for x in [('求めること（議題' + '・'.join(myW) + '）') if myW else '', ('ぶつかる点（議題' + '・'.join(myC) + '）') if myC else ''] if x) or 'まだ載っていません。材料か立場を足してください'))]
 if ab: L += ['- あなたは会議に出ません。あなたの行は、決裁者の画面にも同じ形で出ます。']
 rows = [(t.get('to'), t['what'], t.get('by'), t.get('agenda'), False) for t in b.get('todo', [])] + [(g.get('role'), g['what'] + (f"（ないと：{g['for']}）" if g.get('for') else ''), None, g.get('agenda'), True) for g in b.get('gaps', []) if not any(t.get('to') and t.get('to') == g.get('role') and str(t.get('agenda') or '') == str(g.get('agenda') or '') for t in b.get('todo', []))]
 if rows:

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>根回し腹落ち</title>
-<meta name="claude:search" content="根回し腹落ちは、会議の前に届く「腹落ちの1枚」を作るアプリ。関係者がいまある議事録やバックログを貼り、求めること・譲れないこと・引き換えにできることを1行ずつ書くと、議題ごとに決めること、誰が何をなぜ求めるか、ぶつかる点、引き換えの選択肢を出典つきで1枚にまとめる。AIは決めず、推薦もしない。引用しない材料と決裁者の手札は、作ったあとにコードで照らし合わせて落とす。決裁者が読んだか・会議前に知らなかった矛盾がいくつ見つかったかの実績も見られる。会議の下ごしらえ、合意形成、根回しの道具。企画書のタブでは、背景、課題、解決案、使い方、これからの検証をブログ風に読める。">
+<title>Nemawashi Haraochi</title>
+<meta name="claude:search" content="Nemawashi Haraochiは、会議の前に届く「腹落ちの1枚」を作るアプリ。関係者がいまある議事録やバックログを貼り、求めること・譲れないこと・引き換えにできることを1行ずつ書くと、議題ごとに決めること、誰が何をなぜ求めるか、ぶつかる点、引き換えの選択肢を出典つきで1枚にまとめる。AIは決めず、推薦もしない。引用しない材料と決裁者の手札は、作ったあとにコードで照らし合わせて落とす。決裁者が読んだか・会議前に知らなかった矛盾がいくつ見つかったかの実績も見られる。会議の下ごしらえ、合意形成、根回しの道具。企画書のタブでは、背景、課題、解決案、使い方、これからの検証をブログ風に読める。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -198,8 +198,8 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
 </div></section>
 <section class="view band" id="v-plan" hidden><article class="doc">
   <p class="meta">プロダクト紹介　2026年12月18日　試作中（本物の会議での検証はこれから）</p>
-  <h1 style="font:700 clamp(30px,4vw,44px)/1.15 'Noto Sans JP',sans-serif;margin:6px 0 14px">根回し腹落ち：会議の前に、何がぶつかっているかが1枚でわかる</h1>
-  <p class="lead">会議で初めて「え、そこは揃ってなかったの？」となる。そんな経験はありませんか。根回し腹落ちは、会議の2日前に、議題ごとの「決めること」「誰が何をなぜ求めているか」「どこがぶつかっているか」「何と引き換えか」を1枚にまとめて、決める人に届ける道具です。</p>
+  <h1 style="font:700 clamp(30px,4vw,44px)/1.15 'Noto Sans JP',sans-serif;margin:6px 0 14px">Nemawashi Haraochi：会議の前に、何がぶつかっているかが1枚でわかる</h1>
+  <p class="lead">会議で初めて「え、そこは揃ってなかったの？」となる。そんな経験はありませんか。Nemawashi Haraochiは、会議の2日前に、議題ごとの「決めること」「誰が何をなぜ求めているか」「どこがぶつかっているか」「何と引き換えか」を1枚にまとめて、決める人に届ける道具です。</p>
 
   <h2>こんな会議、ありませんか</h2>
   <p>月に一度の部門をまたぐ会議。本部長が「大口のお客さんに、この機能を今期中に約束したい」と言います。CPOは、ロードマップに割り込まれることを会議の場で初めて知ります。今期の個別機能は、もう1つ受けているのに。開発チームは、容量の3割が技術的負債と保守対応で消えていることを伝えたいのに、会議に出ていません。現場の調査を担当するUXの報告も、会議まで届いていません。</p>
@@ -387,8 +387,8 @@ function renderBrief(){
     const myW=items.map((it,ix)=>arr(it.wants).some(w=>w.role===me)?ix+1:0).filter(Boolean),myC=items.map((it,ix)=>arr(it.clashes).some(c=>arr(c.roles).includes(me))?ix+1:0).filter(Boolean);
     const isD=me===cfg.decider;
     mineHtml=`<section class="mine"><h3>あなたの分（${esc(rn(me))}）</h3><ul class="chk">
-      <li>${isD&&!myTodo.length?'会議であなたが決めること：'+items.map((it,ix)=>'議題'+(ix+1)+'　'+esc(it.decide||it.agenda)).join('／'):myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／'):myGap.length?'あなたが出せそうな材料：'+myGap.map(g=>esc(g.what)).join('／')+'。材料と立場のタブに貼ってください。':'あなたにやることはありません。'}</li>
-      <li>${isD?'あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが貼った材料は、「1枚に引用しない」にしない限り、出典つきで全員に見えます。':'あなたの行が載っているところ：'+([myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||'まだ載っていません。材料か立場を足してください')}</li>
+      <li>${isD&&!myTodo.length?'会議であなたが決めること：'+items.map((it,ix)=>'議題'+(ix+1)+'　'+esc(it.decide||it.agenda)).join('／'):myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／')+(myGap.length?'。あなたが出せそうな材料：'+myGap.map(g=>esc(g.what)).join('／'):''):myGap.length?'あなたが出せそうな材料：'+myGap.map(g=>esc(g.what)).join('／')+'。材料と立場のタブに貼ってください。':'あなたにやることはありません。'}</li>
+      <li>${isD?'あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが「1枚に引用しない」で貼った材料は、言葉も数字も出さず、要る話題だけをあなた宛ての確認として「会議の前に揃えること」に入れます。':'あなたの行が載っているところ：'+([myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||'まだ載っていません。材料か立場を足してください')}</li>
       ${ab?'<li>あなたは会議に出ません。あなたの行は、決裁者の画面にも同じ形で出ます。</li>':''}</ul></section>`}
   const top=items.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">議題ごとに、決める問い・分かれ目・確かめること。議題の文は世話役が書いたものです。</div></header>${mineHtml}${prepHtml}${items.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)}<span class="acts">${src(c.src)} ${cnt(k)}${kn(k)}</span></li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
   $('bItems').innerHTML=top+items.map((it,ix)=>`<details class="ag" data-ix="${ix}" ${openUI.has(ix)?'open':''}><summary class="t">議題 ${ix+1} を詳しく：誰が何を求め、どこがぶつかり、何と引き換えか</summary>
@@ -420,9 +420,9 @@ async function markRead(){const b=cur();if(!db||!me||b===SAMPLE)return;if(mk(b.i
 function buildPrompt({title,date,agenda,roles,decider,stances,materials,absent}){
   const head='あなたは社内会議の2日前に配る「腹落ちの1枚」をまとめる係です。決めること・推薦はしません。';
   const rules=[
-    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する。わからなければ、出せそうな役の候補を1つ挙げる（決裁者にはしない。どうしても挙げられなければ空文字）。引用しない材料に書かれていることを、その役に出させる gaps や todo は作らない。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
+    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する。わからなければ、出せそうな役の候補を1つ挙げる（決裁者にはしない。どうしても挙げられなければ空文字）。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
     '議題の文は世話役が書いたもの。役の言葉として扱わない。役が求めることは、その役の材料・立場の言い方のまま書く（議題に「3月末」とあっても、役が「3月には」と書いていれば「3月には」と書く）。',
-    '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、中身（結論・言い回し・個人の事情）を text に書かない。言い換えもしない。判断に要るなら「〜の見込みは未確認」のように、何が分かっていないかだけを checks か gaps に書き、出典は役名も番号も出さず「材料：引用しない材料」とだけ書く。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
+    '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、中身（結論・言い回し・個人の事情）を text に書かない。言い換えもしない。その材料を出した役は答えを持っているので、checks や gaps に「未確認」と書かない。判断に要るなら、宛先つきの確認として todo に入れる：to はその材料を出した役、what は「議題<番号>の<話題>について、手元の材料を誰にどこまで伝えるか、会議の前に決める」の形（本人は答えを持っているので「確かめる」とは書かない）。<話題>は議題の文かほかの公開の材料にある言葉だけで書き、引用しない材料の数字・結論・言い回し・個人の事情は書かない（決裁者自身の材料なら to は決裁者）。この todo は最大3つの枠の外に、議題ごとに1つまで足してよい。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
     '材料にない数字を足し算などで作ったときは、text の中に計算と、元の数字が誰の資料の数字かを書く。見積もりが人によって違うとき、基準や目標が役によって違うとき（+10%と+12%など）は、それぞれの数字で計算して並べる。数字の幅・精度・前提（±20%、バッファなし、など）を落とさない。',
     '本人の言葉より強くしない。期限・数量・確度・約束の強さは、材料の言い方のまま書く（「検討」を「約束」にしない）。条件つきの発言は条件ごと書く。「引き換えにできること」も落とさない。',
     'wants の「なぜ」は、本人の background と材料から書く。background に書かれていない理由を足さない。bgQuiet が true の背景は、理由づけにだけ使い、人間関係・上からの圧力・評価や人事にかかわる中身は書かず、出典にも「背景」と書かない。',
@@ -532,7 +532,7 @@ function renderInputs(){
     <div class="row" style="margin-top:8px"><button class="sm" type="button" data-save="${r.id}">立場を保存</button><span class="note" id="st-${r.id}"></span></div>
     <label for="m-${r.id}-kind" style="margin-top:14px">材料を貼る<select id="m-${r.id}-kind">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select></label>
     <textarea id="m-${r.id}-text" aria-label="${esc(r.role)}の材料" placeholder="議事録やバックログをそのまま貼る"></textarea>
-    <label class="chkl"><input type="checkbox" id="m-${r.id}-quiet" ${r.id===cfg.decider?'checked':''}>1枚に引用しない（中身は要約に使うが、言葉や抜粋は出さない）</label>
+    <label class="chkl"><input type="checkbox" id="m-${r.id}-quiet" ${r.id===cfg.decider?'checked':''}>1枚に引用しない（言葉も数字も出さない。要る話題だけ、あなた宛ての確認として載る）</label>
     <div class="row" style="margin:6px 0"><button class="sm" type="button" data-add="${r.id}">貼った材料を足す</button></div>
     ${ms.map(m=>`<div class="mat"><span class="note">${esc(m.kind)}${m.quiet?'・引用しない':''}</span><p>${esc(m.text)}</p><button class="sm" type="button" data-del="${esc(m.id)}" aria-label="この材料を消す">消す</button></div>`).join('')}</div>`}).join('');
 }
