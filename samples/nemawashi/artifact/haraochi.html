@@ -372,7 +372,7 @@ function renderBrief(){
   $('bDecider').innerHTML=isS?'':`<p class="note" style="margin:0">${esc(dn)}：${dm.readAt?'読んだ（'+esc(new Date(dm.readAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'）':'まだ読んでいない'}　会議前に知らなかった点 <b>${newC}</b>件</p>`+
     (me&&me===cfg.decider&&!pv?`<div class="row" style="margin-top:8px"><span class="note">会議のあと：</span>${['役に立った','変わらなかった'].map(s=>`<button class="sm" type="button" data-after="${s}" aria-pressed="${dm.after===s}">${s}</button>`).join('')}</div>
     <details style="margin-top:8px"><summary class="note" style="cursor:pointer">会議で決まったことを全員に戻す</summary>${items.map((it,ix)=>`<label for="oc-${ix}" style="margin-top:6px">議題${ix+1}：決まったことと理由<textarea id="oc-${ix}" style="min-height:60px">${esc((dm.outcomes||{})[ix]||'')}</textarea></label>`).join('')}<button class="sm" type="button" id="ocSave" style="margin-top:6px">保存して全員に見せる</button></details>`:'');
-  $('bWho').textContent=isS?'':'この1枚を見られる人：このアプリを開ける全員（出席者、材料を出した人、見るだけの人）。言葉を引用されたくない材料は、貼るときに「1枚に引用しない」を選べます。';
+  $('bWho').textContent=isS?'':'この1枚を見られる人：このアプリを開ける全員（出席者、材料を出した人、見るだけの人）。社外の人（代理店・取引先）は招かないでください。役ごとに見せる範囲は分けられません。言葉を引用されたくない材料は、貼るときに「1枚に引用しない」を選べます。';
   const mine=isS?{}:mk(b.id,me);const dis=arr(mine.disowned),canMark=!!me&&!isS;
   const who=k=>isS?0:Object.keys(marks).filter(x=>x.startsWith(b.id+'__')&&arr(marks[x].newClashes).includes(k)).length;
   const kn=k=>canMark?`<button class="sm kn" type="button" data-new="${esc(k)}" aria-pressed="${arr(mine.newClashes).includes(k)}">知らなかった</button>`:'';
@@ -427,11 +427,11 @@ async function markRead(){const b=cur();if(!db||!me||b===SAMPLE)return;if(mk(b.i
 
 /* ---- 1枚を作る ---- */
 /*PROMPT-START*/
-function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,previewTodo,absent}){
+function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,previewTodo,absent,last}){
   const pv=mode==='preview';
   const head=pv?'あなたは社内会議の数日〜1週間前に配る「予告」をまとめる係です。予告は、会議までに埋めるべき穴だけを短く知らせます。決めること・推薦はしません。':'あなたは社内会議の前に配る「腹落ちの1枚」をまとめる係です。決めること・推薦はしません。';
   const rules=[
-    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する（わからなければ空文字）。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
+    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する。わからなければ、出せそうな役の候補を1つ挙げる（決裁者にはしない。どうしても挙げられなければ空文字）。引用しない材料に書かれていることを、その役に出させる gaps や todo は作らない。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
     '議題の文は世話役が書いたもの。役の言葉として扱わない。役が求めることは、その役の材料・立場の言い方のまま書く（議題に「3月末」とあっても、役が「3月には」と書いていれば「3月には」と書く）。',
     '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、中身（結論・言い回し・個人の事情）を text に書かない。言い換えもしない。判断に要るなら「〜の見込みは未確認」のように、何が分かっていないかだけを checks か gaps に書き、出典は役名も番号も出さず「材料：引用しない材料」とだけ書く。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
     '材料にない数字を足し算などで作ったときは、text の中に計算と、元の数字が誰の資料の数字かを書く。見積もりが人によって違うとき、基準や目標が役によって違うとき（+10%と+12%など）は、それぞれの数字で計算して並べる。数字の幅・精度・前提（±20%、バッファなし、など）を落とさない。',
@@ -464,10 +464,11 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     'decide：議題ごとに、決裁者が会議で答える問いを1文で。議題にない前提を足さない（「約束するか」なら、約束しない場合も含む問いにする）。',
     'deadline：議題ごとに、決める期限と、その後ろに続く期限（材料・議題に書かれた日付だけ。予算枠、発注、告知など）を「11/20 決める → 11/30 予算枠 → 12/10 追加発注」の形で。なければ空文字。',
     'ifNot：議題ごとに、期限までに決めないと何が起きるかを1行（材料に書かれていることだけ。なければ空文字）。',
-    'pivot：議題ごとに、判断の分かれ目を1行（何がわかれば、どの案かが決まるか。案の良し悪しは書かない）。',
+    'pivot：議題ごとに、判断の分かれ目を1行。ほかの役の材料に会社の目標・基準（粗利率など）があれば、各案がその基準にどう響くかで書いてよい（何がわかれば、どの案かが決まるか。案の良し悪しは書かない）。',
     'wants：議題ごとに、関係する役だけ、1役1行。会議に出ない役の行は、条件（譲れないこと）を先に書く。その役の譲れないこと（条件）が議題に関わるなら、好みに弱めずに条件として行に含める。wants と voices には、求めることと譲れないことだけを書き、引き換えにできること（canTrade）は書かない（本人の手札なので）。',
     'clashes：ぶつかる点。両者の材料か立場に、ぶつかる中身がはっきり書かれているもの、または両者の求めることが同じ資源（人・予算・容量・期限）を取り合っているもの。責任・担当の押し付け合い（誰が署名する・誰が持つ）もぶつかる点。人や予算を一方の役だけが求めていて、出す側が材料で渋っていれば、それも入れる。roles には、その中身を書いた本人だけを入れる。前提が決まっていなくて、ぶつかるかどうかわからないもの（例：誰を異動させるか未定）は clashes に入れず、checks に「〜なら、…とぶつかる」と書く。',
     'options：引き換えの選択肢は最大3つ。役が材料で自分の案（パターンなど）を出していれば、書き換えずに条件ごとそのまま使い、誰の案か書く（by にその役id）。案に関わる役の譲れないこと（条件）は、案の text に条件として残す。by に入れるのは、その役の材料か立場に、その案がはっきり書かれているときだけ（推し量らない）。gives・costs に1枚の計算や推し量りを書くときは「（1枚の計算）」と付け、役の言葉と分ける。costs には、材料にある金額・人月・日数を必ず付ける。各役の「引き換えにできること」が重なる案があれば1つ入れてよいが、by は空にし、text の頭に「（重なりから1枚が作った案）」と付け、誰が何を譲るかは書かない。決裁者の立場は、案にも使わない。gives・costs は各40字以内。失うものは、どの案も同じ観点（議題で各役が求めることのうち、何が満たせないか・遅れるか）で、同じ細かさで書く。');
+  if(last&&last.outcomes&&last.outcomes.length)rules.push('前回の会議（'+(last.date||'')+'）で決まったこと：'+JSON.stringify(last.outcomes)+'。材料が、前回決まったことと食い違う・進んでいないことを示していれば、その議題の checks の先頭に「前回は〜と決めたが、〜」の形で書く（出典つき）。');
   if(previewTodo&&previewTodo.length)rules.push('予告で出した「会議の前にやること」は次のとおり：'+JSON.stringify(previewTodo)+'。todo が予告と変わるときは、todoChanges に何がなぜ変わったかを1行で書く（変わらなければ空文字）。');
   rules.push('日本語で、短く。');
   const shape=pv?'{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"items":[{"agenda":"議題の文","checks":[{"text":"確かめること","src":"出典"}]}]}'
@@ -517,7 +518,7 @@ async function generate(mode){
   const mats=materials.filter(m=>rs.some(r=>r.id===m.role)).map((m,i)=>({n:i+1,role:m.role,kind:m.kind,quiet:!!m.quiet,text:String(m.text||'').slice(0,4000)}));
   if(!mats.length&&!st.some(s=>s.wants||s.mustKeep||s.canTrade)){$('genNote').textContent='材料か立場が1つもありません。';return}
   busy=true;$('genBtn').disabled=$('pvBtn').disabled=true;$('genNote').textContent=mode==='preview'?'予告を作っています…':'作っています…';$('genProg').textContent='';
-  const prev0=briefs.find(x=>x.id===mt.date)||{};const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,mode,previewTodo:arr(prev0.preview?.todo),absent:arr(cfg.absent)});
+  const prev0=briefs.find(x=>x.id===mt.date)||{};const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,mode,previewTodo:arr(prev0.preview?.todo),absent:arr(cfg.absent),last:(()=>{const pb=briefs.filter(x=>x.id<mt.date).sort((a,b)=>a.id<b.id?1:-1)[0];if(!pb)return null;const o=mk(pb.id,cfg.decider).outcomes||{};const v=Object.keys(o).sort().map(k=>'議題'+(Number(k)+1)+': '+o[k]);return v.length?{date:pb.id,outcomes:v}:null})()});
   try{
     const out0=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
     const {out:out1,hits:qh1}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade])));

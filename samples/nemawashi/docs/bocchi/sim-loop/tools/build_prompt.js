@@ -16,6 +16,6 @@ for (const r of sc.roles) {
 }
 const pvf = path.join(dir, 'preview.json');
 const previewTodo = mode === 'brief' && fs.existsSync(pvf) ? (JSON.parse(fs.readFileSync(pvf, 'utf8')).todo || []) : [];
-fs.writeFileSync(out, buildPrompt({ title: sc.title, date: sc.date, agenda: sc.agenda, roles, decider: sc.decider, stances, materials, mode, previewTodo, absent: sc.roles.filter((r) => { const d = JSON.parse(fs.readFileSync(path.join(dir, r.id + '.json'), 'utf8')); return d.attends === false; }).map((r) => r.id) }));
+fs.writeFileSync(out, buildPrompt({ title: sc.title, date: sc.date, agenda: sc.agenda, roles, decider: sc.decider, stances, materials, mode, previewTodo, absent: sc.roles.filter((r) => { const d = JSON.parse(fs.readFileSync(path.join(dir, r.id + '.json'), 'utf8')); return d.attends === false; }).map((r) => r.id), last: sc.lastMeeting || null }));
 fs.writeFileSync(path.join(dir, 'sources.json'), JSON.stringify(Object.fromEntries(materials.map((m) => [m.n, { role: m.role, kind: m.kind, excerpt: m.quiet ? '' : m.text.replace(/\s+/g, ' ').slice(0, 160) }]))));
 console.log('ok', materials.length, 'materials');
