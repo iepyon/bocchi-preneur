@@ -69,6 +69,7 @@ nav.tabs a[aria-current=page]{border-color:var(--red)}
 .opt .g{color:var(--ok)}.opt .c{color:var(--red)}
 @media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr)}}
 .dis{opacity:.45;text-decoration:line-through}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .gap{font-size:15px;margin:0 0 6px}
 .chkl{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.chkl input{width:auto}
 details.ag>summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
@@ -396,7 +397,7 @@ function renderBrief(){
       ${myGap.length?`<li>あなたが出せそうだと挙がっている材料：${myGap.map(g=>esc(g.what)+(g.agenda?'（議題'+esc(g.agenda)+'）':'')).join('／')}。会議の前に、材料と立場のタブに貼ってください。</li>`:''}
       ${!pv&&me===cfg.decider&&arr(b.gaps).length?`<li>まだ届いていない材料：${arr(b.gaps).length}件（いちばん下の「足りない材料」に、議題と出せそうな役つきで出ています）。</li>`:''}
       <li>会議のあと、決まったことはこの画面のいちばん上に出ます。</li></ul></section>`}
-  const top=sumItems.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">会議の前にやること、各役の声、議題ごとに決めること・確かめること。議題の文は世話役が書いたものです。${me===cfg.decider&&!pv?'決裁者の読み終わりの目安：各議題の太字の問い・期限・分かれ目・確かめることまで。「詳しく」は、ぶつかる点と選択肢を見たい議題だけ。':''}</div></header>${outHtml}${!pv&&b.order?`<section><p class="dq" style="margin:0">決める順：${esc(b.order)}</p></section>`:''}${mineHtml}${todoHtml}${voiceHtml}${acrossHtml}${sumItems.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}${!isS&&!pv?`<span class="note">　${esc(dn)}：${opened.includes(ix)?'詳しくを開いた':'詳しくはまだ開いていない'}</span>`:''}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.deadline?`<p class="note" style="margin:0 0 4px">期限：${esc(it.deadline)}</p>`:''}${it.ifNot?`<p class="note" style="margin:0 0 4px">決めないと：${esc(it.ifNot)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)} ${src(c.src)} ${cnt(k)}${kn(k)}</li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}${pv?'':`<p class="note" style="margin:4px 0 0">ぶつかる点：${arr(it.clashes).map(c=>arr(c.roles).map(rn).join('⇄')).map(esc).join('、')||'なし'}（中身は下の「詳しく」に）</p>`}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。数が多い点から会議で扱うと早く進みます。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
+  const top=sumItems.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">会議の前にやること、各役の声、議題ごとに決めること・確かめること。議題の文は世話役が書いたものです。${me===cfg.decider&&!pv?'決裁者の読み終わりの目安：各議題の太字の問い・期限・分かれ目・確かめることまで。「詳しく」は、ぶつかる点と選択肢を見たい議題だけ。':''}</div></header>${outHtml}${!pv&&b.order?`<section><p class="dq" style="margin:0">決める順：${esc(b.order)}</p></section>`:''}${mineHtml}${todoHtml}${voiceHtml}${acrossHtml}${sumItems.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}${!isS&&!pv?`<span class="note">　${esc(dn)}：${opened.includes(ix)?'詳しくを開いた':'詳しくはまだ開いていない'}</span>`:''}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.deadline?`<p class="note" style="margin:0 0 4px">期限：${esc(it.deadline)}</p>`:''}${it.ifNot?`<p class="note" style="margin:0 0 4px">決めないと：${esc(it.ifNot)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)}<span class="acts">${src(c.src)} ${cnt(k)}${kn(k)}</span></li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}${pv?'':`<p class="note" style="margin:4px 0 0">ぶつかる点：${arr(it.clashes).map(c=>arr(c.roles).map(rn).join('⇄')).map(esc).join('、')||'なし'}（中身は下の「詳しく」に）</p>`}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。数が多い点から会議で扱うと早く進みます。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
   $('bItems').innerHTML=top+items.map((it,ix)=>`<details class="ag" data-ix="${ix}" ${openUI.has(ix)?'open':''}><summary class="t">議題 ${ix+1} を詳しく：誰が何を求め、どこがぶつかり、何と引き換えか</summary>
     <section><h3>誰が、何を、なぜ求めているか</h3>${arr(it.wants).map((w,wx)=>{const key=ix+'-w'+wx,own=w.role===me&&!isS,off=arr(mk(b.id,w.role).disowned).includes(key);
       return `<div class="want ${off?'dis':''}"><b>${esc(rn(w.role))}</b><div>${esc(w.text)} ${src(w.src)}${own?` <button class="sm" type="button" data-dis="${key}" aria-pressed="${dis.includes(key)}">自分の考えではない</button>`:''}</div></div>`}).join('')}</section>
@@ -441,9 +442,10 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     '案を役に帰属させるのは、その役が案として出したときだけ。警告や懸念を述べただけの役を、その案の出し手にしない。',
     '誰が何を知っている・知らない・報告を受けていない、は書かない。資料どうし・立場どうしの中身の食い違いだけを書く。',
     '期間（今期・来期など）を混ぜない。',
+    '同じ事柄は1か所にだけ書く。todo に入れたことは checks に書かない。checks に書いたことは clashes に書かない。voices は、ほかの欄に出ない事実を優先する。',
     'その場にいない人（社外の相手・役員など）の発言は、どの役の材料に、誰から聞いた話として書かれているかを添える（「営業の議事録では、理事長が〜」）。本人の言葉と伝え聞きを分ける。',
     'メモ・走り書きの数字や、そこから計算した数字には「（メモの数字）」と添える。',
-    '同じ言葉・単位で別のものを指す数字（社内の人数と見積もりの前提人数、件と点、開発費だけの金額と予備費込みの金額など）は、何の数字かを書き分ける。金額は何を含むかを添える。',
+    '同じ言葉・単位で別のものを指す数字（社内の人数と見積もりの前提人数、件と点、開発費だけの金額と予備費込みの金額など）は、何の数字かを書き分ける。金額は何を含むかを添える。比べる数字は範囲（個人だけか法人込みかなど）をそろえ、役によって範囲が違うこと自体も食い違いとして書く。',
     '決裁者の立場と材料は、decide・pivot・checks を作るためにだけ使い、wants・voices・clashes の text に決裁者の本音（求めること・背景・社内メモ）を書かない。決裁者の wants の行は作らない。',
     '会議に出ない役の材料の数字は、関係する議題の checks・clashes・options の中で使う（voices に1行出すだけにしない）。',
     '材料に、すでに伝えた・言った・決まったこと（口頭の約束を含む）が書かれていれば、それを前提として扱う。白紙として扱わない。',
@@ -457,7 +459,7 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     'checks：議題ごとの、決める前に確かめること。1つに論点は1つ（目標の話と予算の話を混ぜない）。材料どうしで数字や事実が食い違っているものを先に、次に決めるための前提で材料にまだないもの。最大3つ。1つは2文・100字以内。計算の内訳は clashes に書く。'
   ];
   if(!pv)rules.push(
-    'order：どの議題から決めるとよいかを1行（議題どうしの依存と期限だけを理由にする。案の良し悪しは書かない）。',
+    'order：どの議題から決めるとよいかを、40字以内の1文で（議題どうしの依存と期限だけを理由にする。案の良し悪しは書かない）。',
     'decide：議題ごとに、決裁者が会議で答える問いを1文で。議題にない前提を足さない（「約束するか」なら、約束しない場合も含む問いにする）。',
     'deadline：議題ごとに、決める期限と、その後ろに続く期限（材料・議題に書かれた日付だけ。予算枠、発注、告知など）を「11/20 決める → 11/30 予算枠 → 12/10 追加発注」の形で。なければ空文字。',
     'ifNot：議題ごとに、期限までに決めないと何が起きるかを1行（材料に書かれていることだけ。なければ空文字）。',
