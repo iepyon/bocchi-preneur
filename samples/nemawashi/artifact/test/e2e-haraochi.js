@@ -2,7 +2,9 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const html = 'file://' + path.resolve(__dirname, '../haraochi.html');
+const http = require('http');
+const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(fs.readFileSync(path.resolve(__dirname, '../haraochi.html'))); }).listen(0);
+const html = 'http://127.0.0.1:' + server.address().port + '/';
 const mock = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8');
 const out = process.argv[2] || __dirname;
 const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async()=>({items:[{agenda:'機能の約束',decide:'約束するか',wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
@@ -21,7 +23,7 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   await p.fill('#m-scrum-text', '容量の3割が負債'); await p.click('[data-add="scrum"]'); await p.waitForTimeout(300);
   const mats = await p.$$eval('.mat', (e) => e.length);
   await p.goto(html + '#brief'); await p.reload(); await p.waitForTimeout(300);
-  await p.click('#genBtn'); await p.waitForTimeout(800);
+  await p.waitForFunction(() => document.getElementById('mtText').textContent.includes('本部会議')); await p.click('#genBtn'); await p.waitForTimeout(800);
   await p.selectOption('#meSel', 'honbucho'); await p.waitForTimeout(300);
   await p.click('[data-new]'); await p.waitForTimeout(300);
   const mark = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['marks/2027-01-15__honbucho']);
@@ -33,4 +35,5 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   const wide = await p2.evaluate(() => document.documentElement.scrollWidth);
   console.log(JSON.stringify({ sample, mats, mark, kpi, wide, errs }, null, 1));
   await b.close();
+  server.close();
 })();
