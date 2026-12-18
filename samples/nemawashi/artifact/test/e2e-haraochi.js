@@ -7,7 +7,7 @@ const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/h
 const html = 'http://127.0.0.1:' + server.address().port + '/';
 const mock = fs.readFileSync(path.join(__dirname, 'mock.js'), 'utf8');
 const out = process.argv[2] || __dirname;
-const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async()=>({items:[{agenda:'機能の約束',decide:'約束するか',checks:[{text:'見積もりが3と5で違う',src:'材料：スクラムチームの数字 n1「5スプリント」'}],wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
+const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''});s.json=async(pr)=>(pr.includes('予告')&&pr.includes('「予告」をまとめる')?{todo:[{to:'scrum',what:'見積もりの根拠を出す',agenda:1}],items:[{agenda:'機能の約束',checks:[{text:'見積もりが違う',src:'材料：スクラムチームの数字 n1'}]}]}:{todo:[{to:'honbucho',what:'更新額を事業企画に確かめる',by:'会議の前日まで',agenda:1}],todoChanges:'宛先を本部長に変えた',voices:[{role:'ux',text:'解約12社中9社が初期設定',src:'材料：UXの調査 n1'}],across:[{text:'チームAの容量を3議題で取り合う',src:'材料：スクラムチームの数字 n1'}],items:[{agenda:'機能の約束',decide:'約束するか',checks:[{text:'見積もりが3と5で違う',src:'材料：スクラムチームの数字 n1「5スプリント」'}],wants:[{role:'honbucho',text:'守りたい',src:'立場：譲れないこと'},{role:'scrum',text:'2割は負債',src:'材料：数字 n1'}],clashes:[{id:'c1',roles:['honbucho','scrum'],text:'約束と負債枠',src:'立場'}],options:[{text:'約束する',gives:'信頼',costs:'遅れ'}]}],gaps:[{role:'ux',what:'調査'}]});s.limits=async()=>({});window.claude.use=async n=>n==='sample'?s:u(n)})();`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 760, height: 1000 } });
@@ -25,13 +25,18 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   await p.fill('#s-scrum-background', '去年、負債を後回しにして障害が月8回に増えた'); await p.click('[data-save="scrum"]'); await p.waitForTimeout(300);
   const bg = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['stances/scrum']?.background);
   await p.goto(html + '#brief'); await p.reload(); await p.waitForTimeout(300);
-  await p.waitForFunction(() => document.getElementById('mtText').textContent.includes('本部会議')); await p.click('#genBtn'); await p.waitForTimeout(800);
+  await p.waitForFunction(() => document.getElementById('mtText').textContent.includes('本部会議')); await p.click('#pvBtn'); await p.waitForTimeout(800); const pvTop = await p.textContent('.ag.first'); await p.click('#genBtn'); await p.waitForTimeout(800);
   await p.selectOption('#meSel', 'honbucho'); await p.waitForTimeout(300);
   const top = await p.textContent('.ag.first');
   await p.click('.srcd > summary'); const srcOpen = await p.textContent('.srcd[open]');
-  await p.click('details.ag:not(.first) > summary'); await p.click('[data-new]'); await p.waitForTimeout(300);
+  await p.click('[data-new]'); await p.waitForTimeout(300);
   const stored = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('mockdb'))['briefs/2027-01-15']; return { sources: d.sources, leadDays: d.leadDays }; });
   const due = await p.textContent('#bDue');
+  await p.click('details[data-ix="0"] > summary'); await p.waitForTimeout(400);
+  const stillOpen = await p.$eval('details[data-ix="0"]', (d) => d.open);
+  const opened = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['marks/2027-01-15__honbucho']?.opened);
+  await p.click('#bDecider details > summary'); await p.fill('#oc-0', '3月はSSOのみ。監査ログは範囲を絞って来期初め'); await p.click('#ocSave'); await p.waitForTimeout(400);
+  const outTop = await p.textContent('.ag.first'); const mine = await p.textContent('.mine'); const kc = await p.textContent('.kc').catch(()=>null);
   const mark = await p.evaluate(() => JSON.parse(localStorage.getItem('mockdb'))['marks/2027-01-15__honbucho']);
   await p.screenshot({ path: path.join(out, 'haraochi.png'), fullPage: true });
   await p.goto(html + '#record'); await p.waitForTimeout(300);
@@ -39,7 +44,7 @@ const fakeSample = `(()=>{const u=window.claude.use;const s=async()=>({text:''})
   const p2 = await b.newPage({ viewport: { width: 380, height: 800 } });
   await p2.addInitScript(mock); await p2.goto(html); await p2.waitForTimeout(300);
   const wide = await p2.evaluate(() => document.documentElement.scrollWidth);
-  console.log(JSON.stringify({ sample, mats, bg, top, srcOpen, stored, due, mark, kpi, wide, errs }, null, 1));
+  console.log(JSON.stringify({ mine, sample, mats, bg, pvTop, kc, stillOpen, opened, outShown: outTop.includes('3月はSSOのみ') && outTop.includes('各役から') && outTop.includes('期限：会議の前日まで') && outTop.includes('予告から変わったこと'), top, srcOpen, stored, due, mark, kpi, wide, errs }, null, 1));
   await b.close();
   server.close();
 })();
