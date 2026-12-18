@@ -31,7 +31,7 @@ myG = [g for g in b.get('gaps', []) if g.get('role') == me]
 isD = me == json.load(open(os.path.join(d, 'scenario.json'))).get('decider')
 if b.get('order'): L += [f"**決める順：{b['order']}**"]
 L += [f"### あなたの分（{nm(me)}）", '- ' + (('会議であなたが決めること：' + '／'.join(f"議題{k}　{it.get('decide') or it['agenda']}" for k, it in enumerate(b['items'][:2], 1))) if isD and not myT else ('あなたにやること：' + '／'.join(t['what'] + (f"（{t['by']}）" if t.get('by') else '') for t in myT) if myT else ('宛先つきのやることはありません（出せそうな材料は下に）。' if myG else 'あなたにやることはありません。'))),
-      '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or ('あなたの立場は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません' if isD else 'まだ載っていません'))]
+      '- あなたの事情が載っているところ：' + ('、'.join(x for x in [('各役の声' if myV else ''), ('求めること（議題' + '・'.join(myW) + '）' if myW else ''), ('ぶつかる点（議題' + '・'.join(myC) + '）' if myC else '')] if x) or ('あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが貼った材料は、「1枚に引用しない」にしない限り、出典つきで全員に見えます' if isD else 'まだ載っていません'))]
 if myG: L += ['- あなたが出せそうだと挙がっている材料：' + '／'.join(g['what'] + (f"（議題{g['agenda']}）" if g.get('agenda') else '') for g in myG) + '。会議の前に、材料と立場のタブに貼ってください。']
 if isD and b.get('gaps'): L += [f"- まだ届いていない材料：{len(b['gaps'])}件（いちばん下の「足りない材料」に、議題と出せそうな役つきで出ています）。"]
 if ab: L += ['- あなたは会議に出ません。あなたの行は決裁者の画面にも同じ形で出ます。決裁者が議題の詳しくを開いたかは、各議題の横に出ます。']
