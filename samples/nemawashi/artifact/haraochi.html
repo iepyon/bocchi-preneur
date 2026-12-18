@@ -391,7 +391,7 @@ function renderBrief(){
   if(me&&!isS){const P=pv||b,myTodo=arr(P.todo).filter(t=>t.to===me),myGap=pv?[]:arr(b.gaps).filter(g=>g.role===me),ab=arr(cfg.absent).includes(me);
     const myV=arr(b.voices).filter(v=>v.role===me),myW=items.map((it,ix)=>arr(it.wants).some(w=>w.role===me)?ix+1:0).filter(Boolean),myC=items.map((it,ix)=>arr(it.clashes).some(c=>arr(c.roles).includes(me))?ix+1:0).filter(Boolean);
     mineHtml=`<section class="mine"><h3>あなたの分（${esc(rn(me))}）</h3><ul class="chk">
-      <li>${myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／'):myGap.length?'宛先つきのやることはありません（出せそうな材料は下に）。':'あなたにやることはありません。'}</li>
+      <li>${!pv&&me===cfg.decider&&!myTodo.length?'会議であなたが決めること：'+items.slice(0,2).map((it,ix)=>'議題'+(ix+1)+'　'+esc(it.decide||it.agenda)).join('／'):myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／'):myGap.length?'宛先つきのやることはありません（出せそうな材料は下に）。':'あなたにやることはありません。'}</li>
       ${pv?'':`<li>あなたの事情が載っているところ：${[myV.length?'各役の声':'',myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||(me===cfg.decider?'あなたの立場は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません':'まだ載っていません。材料か立場を足してください')}</li>`}
       ${ab?'<li>あなたは会議に出ません。あなたの行は決裁者の画面にも同じ形で出ます。決裁者が議題の詳しくを開いたかは、各議題の横に出ます。</li>':''}
       ${myGap.length?`<li>あなたが出せそうだと挙がっている材料：${myGap.map(g=>esc(g.what)+(g.agenda?'（議題'+esc(g.agenda)+'）':'')).join('／')}。会議の前に、材料と立場のタブに貼ってください。</li>`:''}
@@ -442,6 +442,7 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     '案を役に帰属させるのは、その役が案として出したときだけ。警告や懸念を述べただけの役を、その案の出し手にしない。',
     '誰が何を知っている・知らない・報告を受けていない、は書かない。資料どうし・立場どうしの中身の食い違いだけを書く。',
     '期間（今期・来期など）を混ぜない。',
+    '材料の数字で計算できるところは、最後まで計算して出す（「届くか未確認」で止めない）。単月の数字だけでなく、材料にある平均や合計も並べる。',
     '同じ事柄は1か所にだけ書く。todo に入れたことは checks に書かない。checks に書いたことは clashes に書かない。voices は、ほかの欄に出ない事実を優先する。',
     'その場にいない人（社外の相手・役員など）の発言は、どの役の材料に、誰から聞いた話として書かれているかを添える（「営業の議事録では、理事長が〜」）。本人の言葉と伝え聞きを分ける。',
     'メモ・走り書きの数字や、そこから計算した数字には「（メモの数字）」と添える。',
@@ -464,9 +465,9 @@ function buildPrompt({title,date,agenda,roles,decider,stances,materials,mode,pre
     'deadline：議題ごとに、決める期限と、その後ろに続く期限（材料・議題に書かれた日付だけ。予算枠、発注、告知など）を「11/20 決める → 11/30 予算枠 → 12/10 追加発注」の形で。なければ空文字。',
     'ifNot：議題ごとに、期限までに決めないと何が起きるかを1行（材料に書かれていることだけ。なければ空文字）。',
     'pivot：議題ごとに、判断の分かれ目を1行（何がわかれば、どの案かが決まるか。案の良し悪しは書かない）。',
-    'wants：議題ごとに、関係する役だけ、1役1行。会議に出ない役の行は、条件（譲れないこと）を先に書く。その役の譲れないこと（条件）が議題に関わるなら、好みに弱めずに条件として行に含める。',
+    'wants：議題ごとに、関係する役だけ、1役1行。会議に出ない役の行は、条件（譲れないこと）を先に書く。その役の譲れないこと（条件）が議題に関わるなら、好みに弱めずに条件として行に含める。wants と voices には、求めることと譲れないことだけを書き、引き換えにできること（canTrade）は書かない（本人の手札なので）。',
     'clashes：ぶつかる点。両者の材料か立場に、ぶつかる中身がはっきり書かれているもの、または両者の求めることが同じ資源（人・予算・容量・期限）を取り合っているもの。責任・担当の押し付け合い（誰が署名する・誰が持つ）もぶつかる点。人や予算を一方の役だけが求めていて、出す側が材料で渋っていれば、それも入れる。roles には、その中身を書いた本人だけを入れる。前提が決まっていなくて、ぶつかるかどうかわからないもの（例：誰を異動させるか未定）は clashes に入れず、checks に「〜なら、…とぶつかる」と書く。',
-    'options：引き換えの選択肢は最大3つ。役が材料で自分の案（パターンなど）を出していれば、書き換えずに条件ごとそのまま使い、誰の案か書く（by にその役id）。案に関わる役の譲れないこと（条件）は、案の text に条件として残す。by に入れるのは、その役の材料か立場に、その案がはっきり書かれているときだけ（推し量らない）。gives・costs に1枚の計算や推し量りを書くときは「（1枚の計算）」と付け、役の言葉と分ける。costs には、材料にある金額・人月・日数を必ず付ける。各役の「引き換えにできること」が重なる案があれば1つ入れ、どの役の何を使ったかを書く。失うものは、どの案も同じ観点（議題で各役が求めることのうち、何が満たせないか・遅れるか）で、同じ細かさで書く。');
+    'options：引き換えの選択肢は最大3つ。役が材料で自分の案（パターンなど）を出していれば、書き換えずに条件ごとそのまま使い、誰の案か書く（by にその役id）。案に関わる役の譲れないこと（条件）は、案の text に条件として残す。by に入れるのは、その役の材料か立場に、その案がはっきり書かれているときだけ（推し量らない）。gives・costs に1枚の計算や推し量りを書くときは「（1枚の計算）」と付け、役の言葉と分ける。costs には、材料にある金額・人月・日数を必ず付ける。各役の「引き換えにできること」が重なる案があれば1つ入れてよいが、by は空にし、text の頭に「（重なりから1枚が作った案）」と付け、誰が何を譲るかは書かない。決裁者の立場は、案にも使わない。gives・costs は各40字以内。失うものは、どの案も同じ観点（議題で各役が求めることのうち、何が満たせないか・遅れるか）で、同じ細かさで書く。');
   if(previewTodo&&previewTodo.length)rules.push('予告で出した「会議の前にやること」は次のとおり：'+JSON.stringify(previewTodo)+'。todo が予告と変わるときは、todoChanges に何がなぜ変わったかを1行で書く（変わらなければ空文字）。');
   rules.push('日本語で、短く。');
   const shape=pv?'{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"items":[{"agenda":"議題の文","checks":[{"text":"確かめること","src":"出典"}]}]}'
@@ -492,14 +493,15 @@ ${shape}`;
 /*SCRUB-START*/
 // 引用しない材料と同じ文字の並び（8字。背景は14字）がある文を、出力から落とす（AIへの指示だけに頼らない）。
 // ほかの役の公開の材料や立場にも出てくる並びは数えない。中身が全部落ちた項目は、項目ごと消す。
-function scrubQuiet(out,quiet,open){
+function scrubQuiet(out,quiet,open,keep){
   const norm=t=>String(t||'').replace(/[\s、。，．,.・：:（）()「」『』\-—|｜]/g,'');
-  const Q=(quiet||[]).map(q=>typeof q==='string'?{t:norm(q),n:8}:{t:norm(q.text),n:q.n||8}).filter(q=>q.t);
+  const RE=(quiet||[]).filter(q=>q&&q.re).map(q=>q.re);
+  const Q=(quiet||[]).filter(q=>!(q&&q.re)).map(q=>typeof q==='string'?{t:norm(q),n:8}:{t:norm(q.text),n:q.n||8}).filter(q=>q.t);
   const O=norm((open||[]).join('|'));let hits=0;
-  if(!Q.length)return {out,hits};
-  const leak=t=>{const n=norm(t);return Q.some(q=>{for(let i=0;i+q.n<=n.length;i++){const g=n.slice(i,i+q.n);if(q.t.includes(g)&&!O.includes(g))return true}return false})};
+  if(!Q.length&&!RE.length)return {out,hits};
+  const leak=t=>{if(RE.some(r=>r.test(t)))return true;const n=norm(t);return Q.some(q=>{for(let i=0;i+q.n<=n.length;i++){const g=n.slice(i,i+q.n);if(q.t.includes(g)&&!O.includes(g))return true}return false})};
   const fix=str=>{const parts=String(str).split(/(?<=。)/);const kept=parts.filter(x=>!leak(x));hits+=parts.length-kept.length;return kept.join('')};
-  const skip=new Set(['src','role','to','id','roles','agenda','by']);
+  const skip=new Set(['src','role','to','id','roles','agenda','by',...(keep||[])]);
   const main=['text','what','decide','pivot'];
   const walk=v=>{if(Array.isArray(v))return v.map(walk).filter(x=>!(x&&typeof x==='object'&&!Array.isArray(x)&&main.some(k=>k in x&&k!=='pivot'&&x[k]==='')));
     if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,skip.has(k)?x:walk(x)]));
@@ -518,7 +520,11 @@ async function generate(mode){
   const prev0=briefs.find(x=>x.id===mt.date)||{};const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,mode,previewTodo:arr(prev0.preview?.todo),absent:arr(cfg.absent)});
   try{
     const out0=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
-    const {out,hits:quietHits}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade])));
+    const {out:out1,hits:qh1}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade])));
+    // 決裁者の立場は、問い・分かれ目・確かめること・決める順にだけ使う。ほかの欄に同じ並び（10字）があれば落とす
+    const dst=st.find(x=>x.id===cfg.decider),dq=dst?[dst.wants,dst.mustKeep,dst.canTrade].filter(Boolean).map(t=>({text:t,n:10})).concat([{re:new RegExp(dst.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(の|が)(立場|求め|譲れ|引き換え|手札|本音)')}]):[];
+    const dOpen=mats.filter(m=>!m.quiet&&m.role!==cfg.decider).map(m=>m.text).concat(st.filter(x=>x.id!==cfg.decider).flatMap(s=>[s.wants,s.mustKeep,s.canTrade]));
+    const sc2=scrubQuiet(out1,dq,dOpen,['decide','pivot','checks','order']);const out=sc2.out,quietHits=qh1+sc2.hits;
     const prev=briefs.find(x=>x.id===mt.date)||{};
     let body;
     if(mode==='preview'){body={...prev,title:mt.title||'',preview:{todo:arr(out?.todo),items:arr(out?.items),generatedAt:new Date().toISOString()}};delete body.id}
