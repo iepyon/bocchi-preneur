@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nemawashi Haraochi</title>
+<meta name="claude:search" content="Nemawashi Haraochiは、会議の前に届く「腹落ちの1枚」を作るアプリ。関係者がいまある議事録やバックログを貼り、求めること・譲れないこと・引き換えにできることを1行ずつ書くと、議題ごとに決めること、誰が何をなぜ求めるか、ぶつかる点、引き換えの選択肢を出典つきで1枚にまとめる。AIは決めず、推薦もしない。引用しない材料と決裁者の手札は、作ったあとにコードで照らし合わせて落とす。決裁者が読んだか・会議前に知らなかった矛盾がいくつ見つかったかの実績も見られる。会議の下ごしらえ、合意形成、根回しの道具。企画書のタブでは、背景、課題、解決案、使い方、これからの検証をブログ風に読める。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#16191c);--panel:light-dark(#d5dbe0,#23282d);--ink:light-dark(#111,#eef1f3);--sub:light-dark(#4a535b,#a9b3bb);
+--red:#e8251a;--rule:light-dark(#b9c2c9,#3a4148);--card:light-dark(#fff,#1c2024);--ok:light-dark(#1f6f4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+h2{font:700 clamp(22px,3vw,30px)/1.15 "Noto Sans JP",sans-serif;margin-bottom:12px}
+.band{padding-block:clamp(18px,3vw,36px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{background:#111;color:#fff;padding-block:14px}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.logo{font:700 24px/1 "Noto Sans JP",sans-serif}.logo b{color:var(--red)}
+.mt{flex:1 1 260px;color:#cfd6dc;font-size:15px}.mt strong{color:#fff}
+.me{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfd6dc}
+select,input,textarea,button{font:inherit;font-size:16px;color:inherit}
+select,input,textarea{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px;width:100%}
+header select{background:#222;color:#fff;border-color:#444;width:auto}
+textarea{min-height:90px;resize:vertical}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ink);background:var(--card);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px;border-color:var(--rule)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.5;cursor:default}
+:is(button,select,input,textarea,a):focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav.tabs{background:var(--panel);padding-inline:max(4vw,16px);overflow-x:auto}
+nav.tabs .wrap{display:flex;gap:4px}
+nav.tabs a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{border-color:var(--red)}
+.view[hidden]{display:none}
+.note{font-size:13px;color:var(--sub)}
+#conn{font-size:13px;color:var(--sub);padding:6px max(4vw,16px) 0;margin:0}#conn:empty{display:none}
+.sample{display:inline-block;font-size:13px;background:#9a5b00;color:#fff;padding:2px 8px;border-radius:3px}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start}
+@media(max-width:780px){.hero{grid-template-columns:minmax(0,1fr)}}
+.readout{background:var(--panel);padding:20px;border-radius:4px;position:sticky;top:12px}
+@media(max-width:780px){.readout{position:static}}
+.readout .k{font-size:14px;color:var(--sub)}
+.big{font:700 clamp(52px,8vw,96px)/1 "Inter Tight",sans-serif;color:var(--red);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.big small{font:600 20px/1.2 "Noto Sans JP",sans-serif;color:var(--sub)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.nums div{background:var(--card);padding:8px;border-radius:4px;text-align:center}
+.nums b{display:block;font:700 24px/1.1 "Inter Tight",sans-serif}.nums span{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag{border:1px solid var(--rule);background:var(--card);margin-bottom:16px}
+.ag>header{background:var(--ink);color:var(--bg);padding:10px 14px}
+.ag>header .q{font-weight:700;font-size:19px;line-height:1.35}
+.ag>header .t{font-size:13px;opacity:.8}
+.ag section{padding:10px 14px;border-top:1px solid var(--rule)}
+.ag h3{font-size:14px;color:var(--sub);margin-bottom:6px;font-weight:600}
+.want{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin-bottom:6px}
+.want b{font-size:15px}
+.src{font-size:13px;color:var(--sub)}
+.clash{border-left:5px solid var(--red);padding:6px 10px;margin-bottom:8px;background:light-dark(#fff3f2,#2a1d1c)}
+.clash .who{font-weight:700}
+.opt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.opt:last-child{border:0}
+.opt .g{color:var(--ok)}.opt .c{color:var(--red)}
+@media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr)}}
+.dis{opacity:.45;text-decoration:line-through}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
+.gap{font-size:15px;margin:0 0 6px}
+.chkl{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.chkl input{width:auto}
+details.ag>summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
+.ag.first{border:2px solid var(--ink)}
+.mine{background:#fff7d6}
+.ag.first header .note{color:#d5dbe0}
+.kn{margin-left:6px;min-height:32px;padding:2px 10px}.kc{font-size:12px;background:var(--red);color:#fff;padding:1px 6px;border-radius:3px;margin-left:6px}
+.srcd>summary{font-size:12px}
+.dq{font-weight:600;margin:0 0 6px}
+.chk{margin:0 0 4px;padding-left:1.4em}.chk li{margin:0 0 4px}
+.srcd{display:inline}.srcd>summary{display:inline;cursor:pointer;font-size:13px;color:var(--sub);text-decoration:underline dotted}
+.srcd[open]>p{display:block;font-size:13px;color:var(--sub);background:var(--panel);padding:6px 8px;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);padding:12px}
+.card h3{font-size:18px}.card .l{font-size:13px;color:var(--sub)}
+.card label{display:grid;gap:2px;font-size:14px;font-weight:600;margin-top:8px}
+.mat{border-top:1px solid var(--rule);padding:6px 0;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.mat p{margin:0;flex:1;white-space:pre-wrap;max-height:4.8em;overflow:hidden}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.kpi div{background:var(--panel);padding:16px;border-radius:4px}
+.kpi b{display:block;font:700 44px/1 "Inter Tight",sans-serif}
+.kpi b.r{color:var(--red)}
+.hist .d{display:grid;grid-template-columns:7em minmax(0,1fr) 9em;gap:10px;align-items:center;margin-bottom:6px;font-size:14px}
+.bar{display:flex;height:24px;background:var(--panel)}.bar i{display:block;height:100%;background:var(--red)}
+fieldset{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 12px}
+legend{font-weight:600;padding:0 4px}
+fieldset label{display:flex;align-items:center;gap:6px;min-height:44px}
+fieldset input{width:20px;height:20px;min-height:0}
+fieldset .lay{flex-basis:100%;font-size:13px;color:var(--sub)}
+.form{display:grid;gap:12px;background:var(--panel);padding:16px;border-radius:4px}
+.form>label{font-weight:600;display:grid;gap:4px}
+.empty{background:var(--panel);padding:20px;border-radius:4px}
+.prog{font-size:14px;color:var(--sub);white-space:pre-wrap;max-height:8em;overflow:auto}
+article.doc{max-width:860px;margin:0 auto}
+.doc h2{margin-top:36px;padding-top:12px;border-top:2px solid var(--ink)}
+.doc h2:first-of-type{margin-top:8px}
+.doc p,.doc li{font-size:17px;line-height:1.75}
+.doc .lead{font-size:19px;font-weight:600;line-height:1.6}
+.doc .ask{background:var(--panel);padding:14px 16px;border-left:6px solid var(--red);margin:14px 0}
+.doc .meta{font-size:13px;color:var(--sub)}
+.doc .sim{display:inline-block;font-size:12px;background:#9a5b00;color:#fff;padding:1px 6px;border-radius:3px;vertical-align:2px}
+.toc{display:flex;gap:4px 14px;overflow-x:auto;padding:8px 0;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.toc a{flex:none;color:var(--ink);font-size:14px}
+.bars .d{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin-bottom:6px;font-size:15px}
+.bars .bar i.z{background:var(--sub)}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc th,.doc td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}
+.doc th{background:var(--panel)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding:0 0 12px 2.6em}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:2px;width:1.8em;height:1.8em;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/1.8em "Inter Tight",sans-serif;text-align:center}
+footer{background:var(--panel);font-size:13px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div class="logo">根回し<b>腹落ち</b></div>
+  <div class="mt">次の会議：<strong id="mtText">（未設定）</strong></div>
+  <label class="me" for="meSel">私の役<select id="meSel"><option value="">見るだけ</option></select></label>
+</div></header>
+<nav class="tabs"><div class="wrap">
+  <a href="#brief" data-v="brief">会議前の1枚</a>
+  <a href="#inputs" data-v="inputs">材料と立場</a>
+  <a href="#record" data-v="record">実績</a>
+  <a href="#setup" data-v="setup">設定</a>
+  <a href="#plan" data-v="plan">企画書</a>
+</div></nav>
+<p id="conn">つないでいます…</p>
+
+<main>
+<section class="view band" id="v-brief"><div class="wrap">
+  <div class="row" style="margin-bottom:12px"><span id="bMark"></span><select id="bSel" aria-label="どの会議の1枚か" style="width:auto"></select></div>
+  <div class="hero">
+    <div class="readout">
+      <div class="k" id="bWhen"></div>
+      <div class="big" id="bBig"></div>
+      <div class="nums" id="bNums"></div>
+      <p class="note" id="bWho" style="margin:8px 0 0"></p>
+      <p class="note" id="bDue" style="margin:8px 0 0"></p>
+      <div id="bDecider"></div>
+      <div class="row" style="margin-top:12px"><button class="pri" id="genBtn" type="button">1枚を作る</button><span class="note" id="genNote"></span></div>
+      <div class="prog" id="genProg" aria-live="polite"></div>
+    </div>
+    <div id="bItems"></div>
+  </div>
+</div></section>
+
+
+<section class="view band" id="v-inputs" hidden><div class="wrap">
+  <h2>材料と立場</h2>
+  <p class="note">書き起こさなくてよいです。いまある議事録、バックログ、調査報告、顧客の要望を貼ってください。立場は1行ずつ、背景は数行で足ります。1枚は、ここにあることだけを根拠に作られます。</p>
+  <div class="grid" id="roleCards"></div>
+</div></section>
+
+<section class="view band" id="v-record" hidden><div class="wrap">
+  <h2>実績</h2>
+  <div class="kpi" id="kpi"></div>
+  <p class="note">最初の検証で確かめる4つに合わせています。各役が材料を出すか（材料か立場を出した役）、決裁者が知らなかった食い違いを見つけるか（知らなかった点、読んだか）、会議のあと役に立ったか、見えてはいけないものが出ていないか（漏れ止めで落とした文、「自分の考えではない」）。</p>
+  <div class="hist" id="hist"></div>
+</div></section>
+
+<section class="view band" id="v-setup" hidden><div class="wrap">
+  <h2>設定</h2>
+  <form class="form" id="cfgForm">
+    <label for="cTitle">次の会議<input id="cTitle" placeholder="例：1月の本部会議"></label>
+    <label for="cDate">日付<input id="cDate" type="date"></label>
+    <label for="cLead">1枚を作る日<select id="cLead"><option value="1">会議の前日</option><option value="2">会議の2日前</option><option value="3">会議の3日前</option></select></label>
+    <label for="cAgenda">議題（1行に1つ）<textarea id="cAgenda" placeholder="例：大口顧客A社への機能の約束をどうするか"></textarea></label>
+    <fieldset id="cRoles"><legend>出る役</legend></fieldset>
+    <fieldset id="cAbsent"><legend>会議に出ない役（材料と立場だけ出す）</legend></fieldset>
+    <fieldset id="cDecider"><legend>決裁者</legend></fieldset>
+    <div class="row"><button class="pri" type="submit">保存する</button><span class="note" id="cStatus"></span></div>
+  </form>
+</div></section>
+<section class="view band" id="v-plan" hidden><article class="doc">
+  <p class="meta">プロダクト紹介　2026年12月18日　試作中（本物の会議での検証はこれから）</p>
+  <h1 style="font:700 clamp(30px,4vw,44px)/1.15 'Noto Sans JP',sans-serif;margin:6px 0 14px">Nemawashi Haraochi：会議の前に、何がぶつかっているかが1枚でわかる</h1>
+  <p class="lead">会議で初めて「え、そこは揃ってなかったの？」となる。そんな経験はありませんか。Nemawashi Haraochiは、会議の2日前に、議題ごとの「決めること」「誰が何をなぜ求めているか」「どこがぶつかっているか」「何と引き換えか」を1枚にまとめて、決める人に届ける道具です。</p>
+
+  <h2>こんな会議、ありませんか</h2>
+  <p>月に一度の部門をまたぐ会議。本部長が「大口のお客さんに、この機能を今期中に約束したい」と言います。CPOは、ロードマップに割り込まれることを会議の場で初めて知ります。今期の個別機能は、もう1つ受けているのに。開発チームは、容量の3割が技術的負債と保守対応で消えていることを伝えたいのに、会議に出ていません。現場の調査を担当するUXの報告も、会議まで届いていません。</p>
+  <p>結局、会議の大半は「誰が何を前提にしていたか」の確認に使われます。決まったことは、理由がわからないままPOのバックログの先頭に割り込みます。次の会議でまた同じことが起きます。</p>
+
+  <h2>本当の課題：ぶつかる点を、会議の前に誰も知らない</h2>
+  <p>会議の時間が足りないのではありません。詰まっているのは次の3つです。</p>
+  <ul>
+    <li><b>想いが、層ごとにばらばらに置かれている。</b>本部長の目標、CPOのロードマップ、チームの容量、現場の負荷は、それぞれ別の資料や頭の中にあります。</li>
+    <li><b>決める場に出られない人の事情が、届かない。</b>POも開発チームもUXも、月例の会議には出られません。</li>
+    <li><b>決める人は、会議の場で初めて矛盾に気づく。</b>気づいた時点で、その場で調整が始まり、会議が長くなります。</li>
+  </ul>
+  <p>だから必要なのは、会議を減らすことでも、AIに代わりに決めてもらうことでもありません。<b>会議の前に、決める人が「何がぶつかっているか」を知っていること</b>です。</p>
+
+  <h2>会議の前に届く1枚</h2>
+  <p>参加者は、手元の議事録やバックログ、調査報告を貼り、自分の立場を3行と、その背景を書きます。会議の2日前に世話役がボタンを押すと、Claude が議題ごとにこんな1枚をまとめます。</p>
+  <div class="ag" role="img" aria-label="会議前の1枚の見本">
+    <header><div class="t">議題1　大口顧客への機能の約束をどうするか</div><div class="q">大口顧客Aへの個別機能を今期に約束するか。約束するなら、何を後ろに回すか。</div></header>
+    <section><h3>決める前に確かめること</h3><ol class="chk"><li>大口顧客Aの更新額が、本部長のメモ（年3,000万円）と事業企画の見込み（年4,800万円）で違う。<span class="src">［材料：本部長のメモ n1／事業企画の数字 n2］</span></li></ol></section>
+    <section><h3>誰が、何を、なぜ求めているか</h3>
+      <div class="want"><b>本部長</b><div>大口顧客との約束は守りたい。今期の売上+15%が必達。<span class="src">［立場：譲れないこと］</span></div></div>
+      <div class="want"><b>CPO</b><div>個別機能は四半期に1つまで。今期はすでに1つ受けている。<span class="src">［立場：譲れないこと］</span></div></div>
+      <div class="want"><b>開発チーム</b><div>容量の3割が負債と保守で消えている。今期は2割を負債返済に充てる計画。<span class="src">［材料：スプリント計画］</span></div></div></section>
+    <section><h3>ぶつかる点</h3>
+      <div class="clash"><div class="who">本部長 ⇄ CPO</div><div>約束すると今期2つ目の個別機能になり、CPOの上限を超える。<span class="src">［立場：本部長・CPO］</span></div></div>
+      <div class="clash"><div class="who">本部長 ⇄ 開発チーム</div><div>約束した機能を入れると、負債返済に充てる2割の容量が取れなくなる。<span class="src">［材料：スプリント計画］</span></div></div></section>
+    <section><h3>引き換えの選択肢（AIはどれも勧めません）</h3>
+      <div class="opt"><span>約束する。今期の負債返済を見送る</span><span class="g">大口の約束とロードマップを守れる</span><span class="c">負債がたまり、来期の容量がさらに減る</span></div>
+      <div class="opt"><span>約束する。ロードマップの次の機能を来期へ回す</span><span class="g">大口の約束と負債返済を守れる</span><span class="c">CPOの上限を破り、次の成果が四半期ずれる</span></div>
+      <div class="opt"><span>約束は来期初めにずらす</span><span class="g">容量、負債返済、ロードマップを守れる</span><span class="c">大口顧客との交渉が要る</span></div></section>
+  </div>
+  <p class="note">見本です。架空の会社の例です。</p>
+  <p>大事にしているのは、<b>AIに決めさせないこと</b>です。合意か対立かの判定も、どの案がよいかの推薦もしません。すべての文に出典（どの資料か、誰の立場か）を付けます。書かれていないことは推測で埋めず、「足りない材料」として返します。自分についての要約が違えば、本人が「自分の考えではない」と外せます。</p>
+
+  <h2>使い方は3ステップ</h2>
+  <ol class="steps">
+    <li><b>貼る。</b>参加者が、いまある資料をそのまま貼ります。立場は「求めること」「譲れないこと」「引き換えにできること」を1行ずつ、そして「背景」（なぜそう考えるか）を数行で書きます。背景があると、1枚の「なぜ求めているか」が本人の言葉で書けます。</li>
+    <li><b>押す。</b>会議の2日前に、世話役が「1枚を作る」を押します。前日では、決める人が先に動いてしまうことがあるからです。</li>
+    <li><b>読む。</b>決める人はまず「決めること」と「決める前に確かめること」だけを1画面で読みます。詳しいところは開いたときだけ。会議の前に知らなかった矛盾に印を付けます。会議のあとに「役に立った」か「変わらなかった」かを押します。</li>
+  </ol>
+  <p>見られるのは、このアプリを開ける社内の人だけです。言葉を引用されたくない材料は、貼るときに「1枚に引用しない」を選べます。決める人が貼った材料は、はじめから引用しない設定です。</p>
+
+  <h2>なぜこの形か：最初の案は誰にも選ばれなかった</h2>
+  <p>きっかけは、あるお客さんとの1on1の雑談でした。事業戦略、プロダクト戦略、デリバリーの層ごとに想いがあり、それが揃わない。みんな忙しくて、揃えるための会議の時間も合わない。そこで最初に作ったのは、各人が想いを書いておくと夜中にAIの代理が会議を開き、毎朝「合意状態のレポート」が届く仕組みでした。</p>
+  <p>この案を、Claude に架空の会社の8つの役（本部長からPO、開発チームまで）を演じさせて試しました。よくある対立を題材に、どの形なら使うかを聞いています。結果ははっきりしていました。<span class="sim">見本</span> Claude が演じた役の答えで、本物の顧客の声ではありません。</p>
+  <div class="bars">
+    <div class="d"><span>対立の地図</span><div class="bar"><i style="width:87.5%"></i></div><b>7</b></div>
+    <div class="d"><span>会議前の下ごしらえ</span><div class="bar"><i style="width:75%"></i></div><b>6</b></div>
+    <div class="d"><span>決める人への定点報告</span><div class="bar"><i style="width:75%"></i></div><b>6</b></div>
+    <div class="d"><span>夜の代理会議（最初の案）</span><div class="bar"><i class="z" style="width:1%"></i></div><b>0</b></div>
+  </div>
+  <p class="note">8役のうち、その形が効くと答えた役の数</p>
+  <p>本部長役の答えが象徴的でした。「代理が勝手に譲歩しそうで怖い。AIが決めた顔をしても、責任は自分に残る」。もう一つ、多くの役が挙げたのが「決める人が読まなければ、何も変わらない」です。そこで支持の多かった3つの形をまとめ、「決める人が会議の前に読む1枚」に絞りました。</p>
+
+  <h2>人に見せる前に、12回リハーサルした</h2>
+  <p>1枚の形が決まってから、もう一度 Claude に役を演じさせました。SaaS、EC、店のレビューサイト、グッズ作成アプリなど、毎回ちがう架空の会社で、全員が材料と立場を貼り、アプリと同じ指示で1枚を作り、各役が自分の画面を読んで答えます。それを12回、直しては回しました。<span class="sim">見本</span></p>
+  <ul>
+    <li><b>いちばん効いたのは「会議の前に食い違いがわかる」こと。</b>同じ顧客の金額が資料ごとに違う、見積もりが役ごとに違う。決める人役が「知らなかった」を押したのは、ほぼ毎回この種の行でした。</li>
+    <li><b>信頼が崩れたのは、漏れたとき。</b>「引用しない」と選んだ材料が言い換えて載った回、決める人の「引き換えにできること」が選択肢ににじんだ回がありました。指示を足すだけでは止まらず、作ったあとにコードで照らし合わせて落とす仕組みにしました。</li>
+    <li><b>直すたびに、画面が増えた。</b>予告、各役の声、決める順、済んだ印、対立の地図。どれも誰かに求められて足したものです。それでも決める人役の点は12回とも5点中3点のままでした。</li>
+  </ul>
+  <p>そこで最後に、最初に確かめたいことだけに絞って削りました。「役が材料を貼るか」「決める人が2日前に読み、知らなかったことに印を付けるか」「会議のあと役に立ったと押すか」「引用しない材料と決める人の手札が漏れないか」。この4つに効かない機能は、いったん外しています。</p>
+
+  <h2>誰がうれしいのか</h2>
+  <table><thead><tr><th>立場</th><th>うれしいこと</th></tr></thead><tbody>
+    <tr><td>決める人（本部長など）</td><td>会議の前に矛盾がわかる。会議が「確認」ではなく「決める」時間になる</td></tr>
+    <tr><td>調整役（事業企画など）</td><td>各部門を自分の足で回って資料にまとめる手間が減る</td></tr>
+    <tr><td>会議に出られない人（PO、開発チーム、UX）</td><td>自分の事情が決める場に届く。決まったことの理由と引き換えがわかる</td></tr>
+  </tbody></table>
+  <div class="ask"><b>試してくれる会議を探しています。</b>部門をまたぐ月例の会議があり、決める人が会議の前に1枚を読んでくれそうなら、声をかけてください。</div>
+
+  <div style="margin-top:56px;padding:18px 20px 6px;background:var(--panel);border-top:6px solid var(--ink)">
+  <p class="meta" style="margin:0">社内メモ　ここから下はブログには載せません</p>
+
+  <h2>検証の計画</h2>
+  <p>最初は無償で、自社の部門をまたぐ月例会議1回で試します。参加者5〜8人に資料を貼ってもらい、決める人に会議の前に1枚を読んでもらいます。結果は、このアプリの「実績」タブに残ります。見る数字は、材料か立場を出した役の数、決める人が「知らなかった」を押した数、読んだか、「役に立った」か、漏れ止めで落とした文の数です。</p>
+  <table><thead><tr><th>結果</th><th>次の一手</th></tr></thead><tbody>
+    <tr><td>決める人が会議の前に読み、知らなかった矛盾が1件以上あり、会議のあと「役に立った」</td><td><b>進む。</b>出発点になったお客さんの会議で試す</td></tr>
+    <tr><td>読んだが、知らなかった矛盾が0件</td><td><b>作り直す。</b>資料の集め方か、1枚の形を見直す</td></tr>
+    <tr><td>決める人が2回続けて読まない</td><td><b>やめる。</b>この形では課題に届かない</td></tr>
+  </tbody></table>
+
+  <h2>お金</h2>
+  <p>シミュレーションでは、お金を出すのは決める人で、条件は「会議の前に矛盾が1件でも見つかった実績」でした。<span class="sim">見本</span> 価格はまだ決めていません。会議体ごとの月額か、部門ごとの月額かを、本物の決める人に聞いて確かめます。</p>
+
+  <h2>まだわかっていないこと</h2>
+  <ul>
+    <li>本物の決める人が、会議の前に本当に読むか。すべての前提です</li>
+    <li>資料を貼り、立場と背景を書くだけで、ぶつかる点が見えるだけの材料が集まるか</li>
+    <li>社内の機微な情報を外部のAIに出すことを、お客さんの情報システム部門が認めるか。保存先、誰が読めるか、学習に使われるか、保存期間と削除の方法は、社外で試す前に説明を用意します</li>
+    <li>参加者全員が Claude のアカウントを持てるか。いまの試作（アーティファクトアプリ）は、それが前提です</li>
+    <li>削った機能のうち、どれを戻すべきか。いちばん先に戻す候補は「会議で決まったこと」と、それを翌月の1枚に引き継ぐ流れです（削った理由と順番は docs/bocchi/mvp-prune.md）</li>
+  </ul>
+
+  <details><summary style="font-weight:600;cursor:pointer;min-height:44px">本物の会議の前に聞く問い（8つ）</summary>
+  <p class="note">シミュレーションで各役が挙げた問いです。<span class="sim">見本</span> 意見ではなく、過去にあったことを聞きます。</p>
+  <ul>
+    <li>本部長：直近の月例会議で、事前に揃っていなかったと分かって一番時間を取られた論点は何で、それに気づいたのはいつ・誰の発言でしたか。</li>
+    <li>副本部長：直近で新しい施策が降りてきたとき、代理店と運用に何が、いつ、どれだけ積まれ、誰とどう調整しましたか。</li>
+    <li>事業企画：直近で新事業の予算確保の調整をしたとき、誰とどの順で話し、どこに何時間かかり、どこで止まりましたか。</li>
+    <li>CPO：会議で決まった大口向けの機能がロードマップに割り込んだとき、その理由をどこで、いつ、誰から知りましたか。</li>
+    <li>UX：現場調査の結果を本部に伝えようとしたとき、どの経路で、誰に、いつ届き、何が決定に反映されましたか。</li>
+    <li>専門家：安全に関わる相談が複数同時に来たとき、どちらを先に見るかを誰がどう決め、何日遅れた判断がありましたか。</li>
+    <li>PO：直近2〜3回の割り込みについて、理由を知ったのはいつ、誰から、どんな形でしたか。そのとき何を外しましたか。</li>
+    <li>開発チーム：計画や大口への約束の場面で、チームの容量の実際の数字を、誰がどの資料で、いつ上に伝え、判断にどう使われましたか。</li>
+  </ul></details>
+  </div>
+</article></section>
+</main>
+<footer class="band"><div class="wrap">腹落ちの1枚は、貼られた材料と書かれた立場だけでできています。決めるのは会議です。</div></footer>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+{
+const CATALOG=[
+  {id:'honbucho',role:'本部長',layer:'事業戦略'},{id:'fukuhonbucho',role:'関連副本部長',layer:'事業戦略'},{id:'jigyokikaku',role:'事業企画',layer:'事業戦略'},{id:'eigyo',role:'営業',layer:'事業戦略'},
+  {id:'cpo',role:'CPO',layer:'プロダクト戦略'},{id:'ux',role:'UX',layer:'プロダクト戦略'},{id:'senmonka',role:'専門家',layer:'プロダクト戦略'},{id:'dairiten',role:'販売代理店',layer:'プロダクト戦略'},{id:'unyo',role:'運用',layer:'プロダクト戦略'},
+  {id:'po',role:'PO',layer:'デリバリー'},{id:'scrum',role:'スクラムチーム',layer:'デリバリー'}];
+const KINDS=['議事録','バックログ','調査報告','顧客の要望','数字','メモ'];
+const STANCE=[['wants','求めること'],['mustKeep','譲れないこと'],['canTrade','引き換えにできること'],['background','背景（なぜそう考えるか）']];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=id=>(CATALOG.find(r=>r.id===id)||{}).role||String(id||'');
+const fmt=s=>{const [y,m,d]=String(s||'').split('-').map(Number);if(!d)return '';return m+'月'+d+'日（'+'日月火水木金土'[new Date(y,m-1,d).getDay()]+'）'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const arr=x=>Array.isArray(x)?x:[];
+
+/* 見本：1枚がまだないときだけ出す */
+const SAMPLE={id:'sample',title:'見本：月例の本部会議',date:'',items:[
+ {agenda:'大口顧客への機能の約束をどうするか',decide:'大口顧客Aへの個別機能を今期に約束するか。約束するなら、何を後ろに回すか。',
+  checks:[{text:'大口顧客Aの更新額が、本部長のメモ（年3,000万円）と事業企画の見込み（年4,800万円）で違う。',src:'材料：本部長のメモ n1／材料：事業企画の数字 n2'},{text:'個別機能の見積もりが、POは3スプリント、スクラムチームは5スプリント。',src:'材料：POのバックログ n3／材料：スクラムチームの数字 n4'}],
+  wants:[{role:'honbucho',text:'大口顧客との約束は守りたい。今期+15%が必達。',src:'立場：本部長の譲れないこと'},{role:'cpo',text:'個別機能は四半期に1つまで。今期はすでに1つ受けている。',src:'立場：CPOの譲れないこと'},{role:'scrum',text:'容量の3割が負債と運用で消えている。負債返済に2割は取る。',src:'材料：スクラムチームの数字 n4'}],
+  clashes:[{id:'c1',roles:['honbucho','cpo'],text:'約束すると今期2つ目の個別機能になり、CPOの上限を超える。',src:'立場：本部長の求めること／立場：CPOの譲れないこと'},{id:'c2',roles:['honbucho','scrum'],text:'約束した機能を入れると、負債返済に充てる2割の容量が取れなくなる。',src:'材料：スクラムチームの数字 n4'}],
+  options:[{text:'約束する。今期の負債返済を見送る',gives:'大口の約束とロードマップを守れる',costs:'負債がたまり、来期の容量がさらに減る'},{text:'約束する。ロードマップの次の機能を来期へ回す',gives:'大口の約束と負債返済を守れる',costs:'CPOの上限を破り、次の成果が四半期ずれる'},{text:'約束は来期初めにずらす',gives:'容量、負債返済、ロードマップを守れる',costs:'大口顧客との交渉が要る'}]}],
+ gaps:[{role:'fukuhonbucho',what:'代理店と運用に積まれる作業の量'}],
+ sources:{1:{role:'honbucho',kind:'メモ',excerpt:'大口顧客A：更新額 年3,000万円。3月にはSSOを出せると先方に伝えた。'},2:{role:'jigyokikaku',kind:'数字',excerpt:'売上見込み：大口顧客A 年4,800万円（確度B）'},3:{role:'po',kind:'バックログ',excerpt:'個別機能の見積もり：3スプリント'},4:{role:'scrum',kind:'数字',excerpt:'容量の3割が負債と保守。個別機能は保持設計の作り直しが要り5スプリント前後。'}}};
+
+let db=null,user=null,me='',cfg={},stances={},materials=[],briefs=[],marks={},sel=null,busy=false;
+try{me=localStorage.getItem('hr.me')||''}catch(e){}
+const roles=()=>{const ids=arr(cfg.roles).length?cfg.roles:CATALOG.map(r=>r.id);return CATALOG.filter(r=>ids.includes(r.id))};
+const mtId=()=>cfg.meeting?.date||'';
+
+function route(){const v=(location.hash||'#brief').slice(1);const ok=['brief','inputs','record','setup','plan'].includes(v)?v:'brief';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+ok);
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.dataset.v===ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',route);
+
+function renderHead(){
+  const rs=roles();$('meSel').innerHTML='<option value="">見るだけ</option>'+rs.map(r=>`<option value="${r.id}">${esc(r.role)}${r.id===cfg.decider?'（決裁者）':''}</option>`).join('');
+  $('meSel').value=rs.some(r=>r.id===me)?me:'';
+  $('mtText').textContent=cfg.meeting?.title?(cfg.meeting.title+(cfg.meeting.date?'　'+fmt(cfg.meeting.date):'')):'（設定で決めてください）';
+}
+$('meSel').addEventListener('change',e=>{me=e.target.value;try{localStorage.setItem('hr.me',me)}catch(_){};renderAll();markRead()});
+
+/* ---- 会議前の1枚 ---- */
+const cur=()=>briefs.length?(briefs.find(b=>b.id===sel)||briefs.find(b=>b.id===mtId())||briefs[0]):SAMPLE;
+const mk=(bid,role)=>marks[bid+'__'+role]||{};
+const openUI=new Set();
+function renderBrief(){
+  const b=cur(),isS=b===SAMPLE,items=arr(b.items);
+  $('bMark').innerHTML=isS?'<span class="sample">見本</span> <span class="note">まだ1枚がありません。設定で次の会議を決め、材料を貼ってから「1枚を作る」を押してください。</span>':'';
+  $('bSel').hidden=!briefs.length;
+  $('bSel').innerHTML=briefs.map(x=>`<option value="${esc(x.id)}" ${x===b?'selected':''}>${esc(x.title||'')} ${fmt(x.id)}</option>`).join('');
+  const nClash=items.reduce((a,i)=>a+arr(i.clashes).length,0),dm=isS?{}:mk(b.id,cfg.decider),newC=arr(dm.newClashes).length;
+  $('bWhen').textContent=isS?'見本の1枚':`${b.title||''}　${fmt(b.id)}の会議のための1枚`;
+  $('bBig').innerHTML=`${items.length}<small>件を決める</small>`;
+  const prep=arr(b.todo).length+arr(b.gaps).length;
+  $('bNums').innerHTML=`<div><b>${items.reduce((a,i)=>a+arr(i.checks).length,0)}</b><span>確かめること</span></div><div><b style="color:var(--red)">${nClash}</b><span>ぶつかる点</span></div><div><b>${prep}</b><span>会議の前に揃えること</span></div>`;
+  const dn=cfg.decider?rn(cfg.decider):'決裁者';
+  $('bDecider').innerHTML=isS?'':`<p class="note" style="margin:0">${esc(dn)}：${dm.readAt?'読んだ（'+esc(new Date(dm.readAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'）':'まだ読んでいない'}　会議前に知らなかった点 <b>${newC}</b>件</p>`+
+    (me&&me===cfg.decider?`<div class="row" style="margin-top:8px"><span class="note">会議のあと：</span>${['役に立った','変わらなかった'].map(s=>`<button class="sm" type="button" data-after="${s}" aria-pressed="${dm.after===s}">${s}</button>`).join('')}</div>`:'');
+  $('bWho').textContent=isS?'':'この1枚を見られる人：このアプリを開ける全員（出席者、材料を出した人、見るだけの人）。社外の人（代理店・取引先）は招かないでください。役ごとに見せる範囲は分けられません。言葉を引用されたくない材料は、貼るときに「1枚に引用しない」を選べます。';
+  const mine=isS?{}:mk(b.id,me);const dis=arr(mine.disowned),canMark=!!me&&!isS;
+  const who=k=>isS?0:Object.keys(marks).filter(x=>x.startsWith(b.id+'__')&&arr(marks[x].newClashes).includes(k)).length;
+  const kn=k=>canMark?`<button class="sm kn" type="button" data-new="${esc(k)}" aria-pressed="${arr(mine.newClashes).includes(k)}">知らなかった</button>`:'';
+  const cnt=k=>{const n=who(k);return n?`<span class="kc">知らなかった人 ${n}</span>`:''};
+  const src=s=>{s=String(s||'');const ns=[...s.matchAll(/n(\d+)/g)].map(m=>m[1]).filter(n=>b.sources?.[n]);
+    const names=[...new Set(CATALOG.filter(r=>s.includes(r.role)).map(r=>r.role))];
+    return `<details class="srcd"><summary>出典${names.length?'：'+esc(names.join('・')):''}</summary><p>${esc(s)}</p>${ns.map(n=>{const x=b.sources[n];return `<p>${esc(rn(x.role))}の${esc(x.kind)}：${x.excerpt?esc(x.excerpt):'（引用しない設定の材料）'}</p>`}).join('')}</details>`};
+  // 会議の前に揃えること：宛先つきのやることと、足りない材料を1か所に
+  const prepRows=arr(b.todo).map(t=>({to:t.to,what:t.what,by:t.by,agenda:t.agenda})).concat(arr(b.gaps).map(g=>({to:g.role,what:g.what+(g.for?'（ないと：'+g.for+'）':''),agenda:g.agenda,gap:true})));
+  const prepHtml=prepRows.length?`<section><h3>会議の前に揃えること（宛先つき）</h3><ol class="chk">${prepRows.map(t=>`<li><b>${esc(t.to?rn(t.to):'出せる役は未定')}</b>　${esc(t.what)}<span class="note">${t.by?'　期限：'+esc(t.by):''}${t.agenda?'（議題'+esc(t.agenda)+'）':''}${t.gap?'　足りない材料':''}</span></li>`).join('')}</ol></section>`:'';
+  let mineHtml='';
+  if(me&&!isS){const myTodo=arr(b.todo).filter(t=>t.to===me),myGap=arr(b.gaps).filter(g=>g.role===me),ab=arr(cfg.absent).includes(me);
+    const myW=items.map((it,ix)=>arr(it.wants).some(w=>w.role===me)?ix+1:0).filter(Boolean),myC=items.map((it,ix)=>arr(it.clashes).some(c=>arr(c.roles).includes(me))?ix+1:0).filter(Boolean);
+    const isD=me===cfg.decider;
+    mineHtml=`<section class="mine"><h3>あなたの分（${esc(rn(me))}）</h3><ul class="chk">
+      <li>${isD&&!myTodo.length?'会議であなたが決めること：'+items.map((it,ix)=>'議題'+(ix+1)+'　'+esc(it.decide||it.agenda)).join('／'):myTodo.length?'あなたにやること：'+myTodo.map(t=>esc(t.what)+(t.by?'（'+esc(t.by)+'）':'')).join('／')+(myGap.length?'。あなたが出せそうな材料：'+myGap.map(g=>esc(g.what)).join('／'):''):myGap.length?'あなたが出せそうな材料：'+myGap.map(g=>esc(g.what)).join('／')+'。材料と立場のタブに貼ってください。':'あなたにやることはありません。'}</li>
+      <li>${isD?'あなたの立場（4つの欄）は、決める問いと分かれ目を作るのにだけ使い、ほかの役の画面には出していません。あなたが「1枚に引用しない」で貼った材料は、言葉も数字も出さず、要る話題だけをあなた宛ての確認として「会議の前に揃えること」に入れます。':'あなたの行が載っているところ：'+([myW.length?'求めること（議題'+myW.join('・')+'）':'',myC.length?'ぶつかる点（議題'+myC.join('・')+'）':''].filter(Boolean).join('、')||'まだ載っていません。材料か立場を足してください')}</li>
+      ${ab?'<li>あなたは会議に出ません。あなたの行は、決裁者の画面にも同じ形で出ます。</li>':''}</ul></section>`}
+  const top=items.length?`<article class="ag first"><header><div class="t">まずここだけ読む</div><div class="note">議題ごとに、決める問い・分かれ目・確かめること。議題の文は世話役が書いたものです。</div></header>${mineHtml}${prepHtml}${items.map((it,ix)=>`<section><h3>議題 ${ix+1}　${esc(it.agenda)}</h3>${it.decide?`<p class="dq">${esc(it.decide)}</p>`:''}${it.pivot?`<p class="note" style="margin:0 0 6px">分かれ目：${esc(it.pivot)}</p>`:''}${arr(it.checks).length?`<ol class="chk">${arr(it.checks).map((c,j)=>{const k=ix+':k'+(j+1);return `<li>${esc(c.text)}<span class="acts">${src(c.src)} ${cnt(k)}${kn(k)}</span></li>`}).join('')}</ol>`:'<p class="note">確かめることはありません。</p>'}</section>`).join('')}${canMark?'<p class="note" style="padding:0 14px 10px;margin:0">「知らなかった」は誰でも押せます。押した人の数だけが出ます（名前は出ません）。「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>':''}</article>`:'';
+  $('bItems').innerHTML=top+items.map((it,ix)=>`<details class="ag" data-ix="${ix}" ${openUI.has(ix)?'open':''}><summary class="t">議題 ${ix+1} を詳しく：誰が何を求め、どこがぶつかり、何と引き換えか</summary>
+    <section><h3>誰が、何を、なぜ求めているか</h3>${arr(it.wants).map((w,wx)=>{const key=ix+'-w'+wx,own=w.role===me&&!isS,off=arr(mk(b.id,w.role).disowned).includes(key);
+      return `<div class="want ${off?'dis':''}"><b>${esc(rn(w.role))}</b><div>${esc(w.text)} ${src(w.src)}${own?` <button class="sm" type="button" data-dis="${key}" aria-pressed="${dis.includes(key)}">自分の考えではない</button>`:''}</div></div>`}).join('')}</section>
+    ${arr(it.clashes).length?`<section><h3>ぶつかる点</h3>${arr(it.clashes).map(c=>{const k=ix+':'+String(c.id||'');return `<div class="clash"><div class="who">${arr(c.roles).map(r=>esc(rn(r))).join(' ⇄ ')}</div><div>${esc(c.text)} ${src(c.src)}</div><div>${cnt(k)}${kn(k)}</div></div>`}).join('')}</section>`:''}
+    ${arr(it.options).length?`<section><h3>引き換えの選択肢（AIはどれも勧めません）</h3><div class="opt note" style="font-size:13px"><span>案</span><span>得るもの</span><span>失うもの</span></div>${arr(it.options).map(o=>`<div class="opt"><span>${esc(o.text)}</span><span class="g">${esc(o.gives)}</span><span class="c">${esc(o.costs)}</span></div>`).join('')}</section>`:''}
+  </details>`).join('')||(top?'':'<div class="empty">議題がありません。</div>');
+  const lead=Number(cfg.leadDays)||2,md=cfg.meeting?.date;
+  const dd=n=>{const d=new Date(md+'T00:00:00');d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  if(!md||(!isS&&b.id!==md)){$('bDue').textContent=''}
+  else{const due=dd(lead),made=String(b.generatedAt||'').slice(0,10);
+    $('bDue').textContent=`1枚：${fmt(due)}（${lead}日前）`+(made?`　作った日：${fmt(made)}`+(made>due?'。目安より遅れました':''):(today()>due?'。目安を過ぎています':''))}
+  $('genBtn').hidden=!(sampler&&db);
+}
+$('bItems').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details[data-ix]'))return;const ix=Number(d.dataset.ix);if(d.open)openUI.add(ix);else openUI.delete(ix)},true);
+$('bSel').addEventListener('change',e=>{sel=e.target.value;renderAll();markRead()});
+$('bItems').addEventListener('click',async e=>{const b=cur();if(b===SAMPLE||!db||!me)return;
+  const d=e.target.closest('[data-dis]'),n=e.target.closest('[data-new]');if(!d&&!n)return;
+  const m={...mk(b.id,me)},k=d?'disowned':'newClashes',val=d?d.dataset.dis:n.dataset.new,list=arr(m[k]);
+  m[k]=list.includes(val)?list.filter(x=>x!==val):[...list,val];await saveMark(b.id,m)});
+$('bDecider').addEventListener('click',async e=>{const x=e.target.closest('[data-after]');const b=cur();if(!x||b===SAMPLE)return;await saveMark(b.id,{...mk(b.id,me),after:x.dataset.after,afterAt:new Date().toISOString()})});
+async function saveMark(bid,m){m.role=me;m.brief=bid;if(user){try{m.by=await user.id()}catch(_){}}marks[bid+'__'+me]=m;renderAll();
+  try{await db.doc('marks/'+bid+'__'+me).set(m)}catch(err){$('conn').textContent='記録できませんでした（'+(err.code||'')+'）。'}}
+async function markRead(){const b=cur();if(!db||!me||b===SAMPLE)return;if(mk(b.id,me).readAt)return;await saveMark(b.id,{...mk(b.id,me),readAt:new Date().toISOString()})}
+
+/* ---- 1枚を作る ---- */
+/*PROMPT-START*/
+function buildPrompt({title,date,agenda,roles,decider,stances,materials,absent}){
+  const head='あなたは社内会議の2日前に配る「腹落ちの1枚」をまとめる係です。決めること・推薦はしません。';
+  const rules=[
+    '材料と立場に書かれていることだけを根拠にする。書かれていないことは推測せず gaps に入れる。gaps の role は、その材料を出せそうな役。その事実を材料や立場に書いている役を優先する。わからなければ、出せそうな役の候補を1つ挙げる（決裁者にはしない。どうしても挙げられなければ空文字）。gaps の agenda は、その材料がどの議題を決めるのに要るか（番号）、for は、それがないとどの問い・どの案の何が決められないか（30字以内）。options の costs に「材料にない」と書くなら、その中身を gaps に入れる。本人が書いていないことを、本人の主張として書かない。',
+    '議題の文は世話役が書いたもの。役の言葉として扱わない。役が求めることは、その役の材料・立場の言い方のまま書く（議題に「3月末」とあっても、役が「3月には」と書いていれば「3月には」と書く）。',
+    '出典は「材料：<役名>の<種類> n<番号>」「立場：<役名>の<欄名>」（欄名は 求めること／譲れないこと／引き換えにできること／背景）。複数なら「／」でつなぐ。quiet が true の材料は、中身（結論・言い回し・個人の事情）を text に書かない。言い換えもしない。その材料を出した役は答えを持っているので、checks や gaps に「未確認」と書かない。判断に要るなら、宛先つきの確認として todo に入れる：to はその材料を出した役、what は「議題<番号>の<話題>について、手元の材料を誰にどこまで伝えるか、会議の前に決める」の形（本人は答えを持っているので「確かめる」とは書かない）。<話題>は議題の文かほかの公開の材料にある言葉だけで書き、引用しない材料の数字・結論・言い回し・個人の事情は書かない（決裁者自身の材料なら to は決裁者）。この todo は最大3つの枠の外に、議題ごとに1つまで足してよい。それ以外の材料は、根拠になった言葉を20字以内で「」で引く。',
+    '材料にない数字を足し算などで作ったときは、text の中に計算と、元の数字が誰の資料の数字かを書く。見積もりが人によって違うとき、基準や目標が役によって違うとき（+10%と+12%など）は、それぞれの数字で計算して並べる。数字の幅・精度・前提（±20%、バッファなし、など）を落とさない。',
+    '本人の言葉より強くしない。期限・数量・確度・約束の強さは、材料の言い方のまま書く（「検討」を「約束」にしない）。条件つきの発言は条件ごと書く。「引き換えにできること」も落とさない。',
+    'wants の「なぜ」は、本人の background と材料から書く。background に書かれていない理由を足さない。bgQuiet が true の背景は、理由づけにだけ使い、人間関係・上からの圧力・評価や人事にかかわる中身は書かず、出典にも「背景」と書かない。',
+    '材料の但し書き（「参考程度」「件数が少ない」「概算」など）は、その数字を使う行に残す。',
+    '材料にない計算（割り算・按分など）で新しい数字を作って、役の名で出さない。必要なら checks に「〜なら約○か月になるが、本人の見込み（○か月）と合うか」と確かめる形で書く。',
+    '案を役に帰属させるのは、その役が案として出したときだけ。警告や懸念を述べただけの役を、その案の出し手にしない。',
+    '誰が何を知っている・知らない・報告を受けていない、は書かない。資料どうし・立場どうしの中身の食い違いだけを書く。',
+    '期間（今期・来期など）を混ぜない。',
+    '数字を足したり並べたりするときは、それぞれの数字の条件（扱えない品目、値下げ込みか、など）を数字の隣に書く。割合の内訳を引くときは、上位のものを落とさない。材料に「できない」「間に合わない」と言い切られた事実は、言い切りのまま残す。',
+    '別々に決められる施策は、束ねずに別の案・別の行にする。',
+    '材料の数字で計算できるところは、最後まで計算して出す（「届くか未確認」で止めない）。単月の数字だけでなく、材料にある平均や合計も並べる。',
+    '同じ事柄は1か所にだけ書く。todo に入れたことは checks に書かない。checks に書いたことは clashes に書かない。',
+    'その場にいない人（社外の相手・役員など）の発言は、どの役の材料に、誰から聞いた話として書かれているかを添える（「営業の議事録では、理事長が〜」）。本人の言葉と伝え聞きを分ける。',
+    'メモ・走り書きの数字や、そこから計算した数字には「（メモの数字）」と添える。',
+    '同じ言葉・単位で別のものを指す数字（社内の人数と見積もりの前提人数、件と点、開発費だけの金額と予備費込みの金額など）は、何の数字かを書き分ける。金額は何を含むかを添える。比べる数字は範囲（個人だけか法人込みかなど）をそろえ、役によって範囲が違うこと自体も食い違いとして書く。',
+    '決裁者の立場と材料は、decide・pivot・checks を作るためにだけ使い、wants・clashes・options の text に決裁者の本音（求めること・背景・社内メモ）を書かない。決裁者の wants の行は作らない。',
+    '会議に出ない役の材料の数字は、関係する議題の checks・clashes・options の中で使う。',
+    '材料に、すでに伝えた・言った・決まったこと（口頭の約束を含む）が書かれていれば、それを前提として扱う。白紙として扱わない。',
+    '材料のうち「自分用」「内々」「ここだけ」などと書かれた部分は、言葉を引かずに中身を短く言い換える。',
+    '計算の結果、供給を超えるか収まるかは一言で書く（例：「どちらの見積もりでも、今期の容量を超える」）。',
+    'ある役が求めることを「満たせる」と書くのは、その役の材料か立場で確かめられるときだけ。確かめられなければ「〜は未確認」と書く。',
+    '合意・対立の判定、どの案がよいかの推薦はしない。',
+    'todo：会議の前にやること。gaps のうち決裁者が自分で出せるものは、決裁者宛ての todo に入れる。gaps で出せそうな役に挙げた役には、その材料を出す todo を優先して入れる（todo に入れた材料は gaps に重ねて書かない。入りきらない分だけ gaps に残す）。決める前に確かめる・材料を出してもらう依頼だけで、どの案を選ぶかには触れない。to は頼む相手の役id（決裁者自身が動くなら決裁者のid）。by は期限（「会議の前日まで」など）。決める前に要るもの・金額や期限への影響が大きいものから順に、最大3つ。ただし会議に出ない役が gaps の出せそうな役なら、その役宛てを別枠で1つずつ足す。1つは60字以内。',
+    'checks：議題ごとの、決める前に確かめること。1つに論点は1つ（目標の話と予算の話を混ぜない）。材料どうしで数字や事実が食い違っているものを先に、次に決めるための前提で材料にまだないもの。最大3つ。1つは2文・100字以内。計算の内訳は clashes に書く。'
+  ];
+  rules.push(
+    'decide：議題ごとに、決裁者が会議で答える問いを1文で。議題にない前提を足さない（「約束するか」なら、約束しない場合も含む問いにする）。',
+    'pivot：議題ごとに、判断の分かれ目を1行。ほかの役の材料に会社の目標・基準（粗利率など）があれば、各案がその基準にどう響くかで書いてよい（何がわかれば、どの案かが決まるか。案の良し悪しは書かない）。',
+    'wants：議題ごとに、関係する役だけ、1役1行。会議に出ない役の行は、条件（譲れないこと）を先に書く。その役の譲れないこと（条件）が議題に関わるなら、好みに弱めずに条件として行に含める。wants には、求めることと譲れないことだけを書き、引き換えにできること（canTrade）は書かない（本人の手札なので）。',
+    'clashes：ぶつかる点。両者の材料か立場に、ぶつかる中身がはっきり書かれているもの、または両者の求めることが同じ資源（人・予算・容量・期限）を取り合っているもの。責任・担当の押し付け合い（誰が署名する・誰が持つ）もぶつかる点。人や予算を一方の役だけが求めていて、出す側が材料で渋っていれば、それも入れる。roles には、その中身を書いた本人だけを入れる。前提が決まっていなくて、ぶつかるかどうかわからないもの（例：誰を異動させるか未定）は clashes に入れず、checks に「〜なら、…とぶつかる」と書く。',
+    'options：引き換えの選択肢は最大3つ。役が材料で自分の案（パターンなど）を出していれば、書き換えずに条件ごとそのまま使い、誰の案か text に書く。案に関わる役の譲れないこと（条件）は、案の text に条件として残す。誰の案と書くのは、その役の材料か立場に、その案がはっきり書かれているときだけ（推し量らない）。gives・costs に1枚の計算や推し量りを書くときは「（1枚の計算）」と付け、役の言葉と分ける。costs には、材料にある金額・人月・日数を必ず付ける。各役の「引き換えにできること」が重なる案があれば1つ入れてよいが、text の頭に「（重なりから1枚が作った案）」と付け、誰が何を譲るかは書かない。決裁者の立場は、案にも使わない。gives・costs は各40字以内。失うものは、どの案も同じ観点（議題で各役が求めることのうち、何が満たせないか・遅れるか）で、同じ細かさで書く。');
+  rules.push('日本語で、短く。');
+  const shape='{"todo":[{"to":"役id","what":"やること","by":"期限","agenda":1}],"items":[{"agenda":"議題の文","decide":"会議で決める問い","pivot":"判断の分かれ目","checks":[{"text":"確かめること","src":"出典"}],"wants":[{"role":"役id","text":"何をなぜ求めるか","src":"出典"}],"clashes":[{"id":"c1","roles":["役id","役id"],"text":"何と何がぶつかるか","src":"出典"}],"options":[{"text":"案","gives":"得るもの","costs":"失うもの"}]}],"gaps":[{"role":"役id","what":"足りない材料","agenda":1,"for":"これがないと決められないこと"}]}';
+  return `${head}
+次の会議：${title||''}（${date}）
+議題（世話役が書いた文）：
+${agenda.map((a,i)=>(i+1)+'. '+a).join('\n')}
+役（idと名前）：${roles.map(r=>r.id+'='+r.role).join('、')}
+会議に出ない役：${(absent||[]).join('、')||'なし'}
+決裁者：${decider||'未設定'}
+各役の立場（本人が書いたもの。background は、なぜそう考えるかの背景）：
+${JSON.stringify(stances)}
+貼られた材料（n番号つき。quiet が true の材料は、出した人が「1枚に引用しない」を選んだもの）：
+${JSON.stringify(materials)}
+
+守ること：
+${rules.map(r=>'- '+r).join('\n')}
+JSONだけを返す。形：
+${shape}`;
+}
+/*PROMPT-END*/
+/*SCRUB-START*/
+// 引用しない材料と同じ文字の並び（8字。背景は14字）がある文を、出力から落とす（AIへの指示だけに頼らない）。
+// ほかの役の公開の材料や立場にも出てくる並びは数えない。中身が全部落ちた項目は、項目ごと消す。
+function scrubQuiet(out,quiet,open,keep){
+  const norm=t=>String(t||'').replace(/[\s、。，．,.・：:（）()「」『』\-—|｜]/g,'');
+  const RE=(quiet||[]).filter(q=>q&&q.re).map(q=>q.re);
+  const Q=(quiet||[]).filter(q=>!(q&&q.re)).map(q=>typeof q==='string'?{t:norm(q),n:8}:{t:norm(q.text),n:q.n||8}).filter(q=>q.t);
+  const O=norm((open||[]).join('|'));let hits=0;
+  if(!Q.length&&!RE.length)return {out,hits};
+  const leak=t=>{if(RE.some(r=>r.test(t)))return true;const n=norm(t);return Q.some(q=>{for(let i=0;i+q.n<=n.length;i++){const g=n.slice(i,i+q.n);if(q.t.includes(g)&&!O.includes(g))return true}return false})};
+  const fix=str=>{const parts=String(str).split(/(?<=。)/);const kept=parts.filter(x=>!leak(x));hits+=parts.length-kept.length;return kept.join('')};
+  const skip=new Set(['src','role','to','id','roles','agenda','by',...(keep||[])]);
+  const main=['text','what','decide','pivot'];
+  // 議題そのもの（decide や checks を持つ項目）は、中身が落ちても項目ごとは消さない
+  const walk=v=>{if(Array.isArray(v))return v.map(walk).filter(x=>!(x&&typeof x==='object'&&!Array.isArray(x)&&!('decide' in x||'checks' in x)&&main.some(k=>k in x&&x[k]==='')));
+    if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,skip.has(k)?x:walk(x)]));
+    return typeof v==='string'?fix(v):v};
+  return {out:walk(out),hits};
+}
+// 生成のあとの後処理を1か所に（アプリとシミュレーションの道具が同じものを使う）。
+// 1) 引用しない材料と背景を落とす 2) 決裁者の立場を、問い・分かれ目・確かめること以外から落とす
+// 3) 欠けた議題を議題の文で埋める 4) 宿題と同じ相手・同じ議題の「足りない材料」を外す
+function finishBrief(out0,{mats,st,ag,decider}){
+  const A=x=>Array.isArray(x)?x:[];
+  const {out:out1,hits:h1}=scrubQuiet(out0,mats.filter(m=>m.quiet).map(m=>m.text).concat(st.filter(s=>s.bgQuiet&&s.background).map(s=>({text:s.background,n:14}))),mats.filter(m=>!m.quiet).map(m=>m.text).concat(st.flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag));
+  const d=st.find(x=>x.id===decider),dq=d?[d.wants,d.mustKeep,d.canTrade].filter(Boolean).map(t=>({text:t,n:10})).concat([{re:new RegExp(d.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(の|が)(立場|求め|譲れ|引き換え|手札|本音)')}]):[];
+  const dOpen=mats.filter(m=>!m.quiet&&m.role!==decider).map(m=>m.text).concat(st.filter(x=>x.id!==decider).flatMap(s=>[s.wants,s.mustKeep,s.canTrade]),ag);
+  const {out,hits:h2}=scrubQuiet(out1,dq,dOpen,['decide','pivot','checks']);
+  const items=A(out?.items);while(items.length<ag.length)items.push({agenda:ag[items.length],checks:[]});
+  const todo=A(out?.todo),gaps=A(out?.gaps).filter(g=>!todo.some(t=>t.to&&t.to===g.role&&String(t.agenda||'')===String(g.agenda||'')));
+  return {todo,items,gaps,quietHits:h1+h2};
+}
+/*SCRUB-END*/
+let sampler=null;
+async function generate(){
+  if(busy||!sampler||!db)return;const mt=cfg.meeting||{};const ag=arr(mt.agenda).filter(Boolean);
+  if(!mt.date||!ag.length){$('genNote').textContent='先に設定で、次の会議の日付と議題を決めてください。';return}
+  const rs=roles();const st=rs.map(r=>({id:r.id,role:r.role,...Object.fromEntries(STANCE.map(([k])=>[k,stances[r.id]?.[k]||''])),bgQuiet:stances[r.id]?.bgQuiet!==false}));
+  const mats=materials.filter(m=>rs.some(r=>r.id===m.role)).map((m,i)=>({n:i+1,role:m.role,kind:m.kind,quiet:!!m.quiet,text:String(m.text||'').slice(0,4000)}));
+  if(!mats.length&&!st.some(s=>s.wants||s.mustKeep||s.canTrade)){$('genNote').textContent='材料か立場が1つもありません。';return}
+  busy=true;$('genBtn').disabled=true;$('genNote').textContent='作っています…';$('genProg').textContent='';
+  const prompt=buildPrompt({title:mt.title,date:mt.date,agenda:ag,roles:rs,decider:cfg.decider,stances:st,materials:mats,absent:arr(cfg.absent)});
+  try{
+    const out0=await sampler.json(prompt,{modelTier:'complex',onText:({text})=>{$('genProg').textContent=text.slice(-400)}});
+    const {todo,items,gaps,quietHits}=finishBrief(out0,{mats,st,ag,decider:cfg.decider});
+    const sources={};mats.forEach(m=>{sources[m.n]={role:m.role,kind:m.kind,excerpt:m.quiet?'':m.text.replace(/\s+/g,' ').slice(0,160)}});
+    const body={title:mt.title||'',agendaCount:ag.length,todo,items,gaps,sources,leadDays:Number(cfg.leadDays)||2,generatedAt:new Date().toISOString(),materialCount:mats.length,rolesWithInput:rs.filter(r=>mats.some(m=>m.role===r.id)||STANCE.some(([k])=>stances[r.id]?.[k])).length,roleCount:rs.length,quietHits};
+    if(user){try{body.generatedBy=await user.id()}catch(_){}}
+    await db.doc('briefs/'+mt.date).set(body);sel=mt.date;$('genNote').textContent='できました。'+(quietHits?`引用しない材料・背景に近い文を${quietHits}つ省きました。`:'');$('genProg').textContent='';
+  }catch(err){$('genNote').textContent=err?.code==='rate_limited'?'混み合っています。少し待ってからもう一度押してください。':'作れませんでした（'+(err?.code||err?.message||'')+'）。'}
+  finally{busy=false;$('genBtn').disabled=false}
+}
+$('genBtn').addEventListener('click',()=>generate());
+
+/* ---- 材料と立場 ---- */
+function renderInputs(){
+  const rs=roles(),focus=document.activeElement?.id||'';
+  if(focus.startsWith('s-')||focus.startsWith('m-'))return;
+  $('roleCards').innerHTML=rs.map(r=>{const s=stances[r.id]||{},ms=materials.filter(m=>m.role===r.id);
+    return `<div class="card" data-role="${r.id}"><div class="l">${esc(r.layer)}</div><h3>${esc(r.role)}${r.id===cfg.decider?'（決裁者）':''}${r.id===me?'（私）':''}</h3>
+    ${STANCE.map(([k,l])=>`<label for="s-${r.id}-${k}">${l}${k==='background'?`<textarea id="s-${r.id}-${k}" placeholder="経緯、前提、守りたいもの、過去にあったこと。数行で">${esc(s[k]||'')}</textarea>`:`<input id="s-${r.id}-${k}" value="${esc(s[k]||'')}" placeholder="1行で">`}</label>`).join('')}
+    <label class="chkl"><input type="checkbox" id="s-${r.id}-bgq" ${s.bgQuiet===false?'':'checked'}>背景は1枚に書かない（理由づけにだけ使う）</label>
+    <div class="row" style="margin-top:8px"><button class="sm" type="button" data-save="${r.id}">立場を保存</button><span class="note" id="st-${r.id}"></span></div>
+    <label for="m-${r.id}-kind" style="margin-top:14px">材料を貼る<select id="m-${r.id}-kind">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <textarea id="m-${r.id}-text" aria-label="${esc(r.role)}の材料" placeholder="議事録やバックログをそのまま貼る"></textarea>
+    <label class="chkl"><input type="checkbox" id="m-${r.id}-quiet" ${r.id===cfg.decider?'checked':''}>1枚に引用しない（言葉も数字も出さない。要る話題だけ、あなた宛ての確認として載る）</label>
+    <div class="row" style="margin:6px 0"><button class="sm" type="button" data-add="${r.id}">貼った材料を足す</button></div>
+    ${ms.map(m=>`<div class="mat"><span class="note">${esc(m.kind)}${m.quiet?'・引用しない':''}</span><p>${esc(m.text)}</p><button class="sm" type="button" data-del="${esc(m.id)}" aria-label="この材料を消す">消す</button></div>`).join('')}</div>`}).join('');
+}
+$('roleCards').addEventListener('click',async e=>{if(!db)return;const s=e.target.closest('[data-save]'),a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');
+  try{
+  if(s){const id=s.dataset.save;const body={role:id,updatedAt:new Date().toISOString()};STANCE.forEach(([k])=>body[k]=$('s-'+id+'-'+k).value.trim());body.bgQuiet=$('s-'+id+'-bgq').checked;
+    if(user){try{body.by=await user.id()}catch(_){}}await db.doc('stances/'+id).set(body);stances[id]=body;$('st-'+id).textContent='保存しました';}
+  if(a){const id=a.dataset.add,tx=$('m-'+id+'-text').value.trim();if(!tx)return;const body={role:id,kind:$('m-'+id+'-kind').value,quiet:$('m-'+id+'-quiet').checked,text:tx.slice(0,20000),at:new Date().toISOString()};
+    if(user){try{body.by=await user.id()}catch(_){}}$('m-'+id+'-text').value='';document.activeElement?.blur?.();await db.collection('materials').add(body);}
+  if(d){await db.doc('materials/'+d.dataset.del).delete();}
+  }catch(err){$('conn').textContent='保存できませんでした（'+(err.code||'')+'）。編集できる立場で招かれているか確かめてください。'}
+});
+
+/* ---- 実績 ---- */
+function renderRecord(){
+  const dc=cfg.decider,list=briefs.slice().reverse();
+  const read=list.filter(b=>{const m=mk(b.id,dc);return m.readAt&&m.readAt.slice(0,10)<=b.id}).length;
+  const found=list.reduce((a,b)=>a+arr(mk(b.id,dc).newClashes).length,0);
+  const useful=list.filter(b=>mk(b.id,dc).after==='役に立った').length,answered=list.filter(b=>mk(b.id,dc).after).length;
+  const last=list[0]||{},inp=last.roleCount?`${last.rolesWithInput||0}／${last.roleCount}`:'—';
+  const hits=list.reduce((a,b)=>a+(Number(b.quietHits)||0),0);
+  const disc=list.reduce((a,b)=>a+Object.keys(marks).filter(k=>k.startsWith(b.id+'__')).reduce((x,k)=>x+arr(marks[k].disowned).length,0),0);
+  $('kpi').innerHTML=`<div><b>${inp}</b>材料か立場を出した役（直近の1枚）</div><div><b class="r">${found}</b>決裁者が会議前に知らなかった点</div><div><b>${read}／${list.length}</b>決裁者が会議の日までに読んだ</div><div><b>${useful}／${answered}</b>会議のあと「役に立った」</div><div><b>${hits}</b>漏れ止めで落とした文</div><div><b>${disc}</b>「自分の考えではない」</div>`;
+  const mx=Math.max(1,...list.map(b=>arr(mk(b.id,dc).newClashes).length));
+  $('hist').innerHTML=list.length?list.map(b=>{const m=mk(b.id,dc),n=arr(m.newClashes).length;return `<div class="d"><span>${fmt(b.id)}</span><div class="bar" role="img" aria-label="知らなかった点${n}件"><i style="width:${n/mx*100}%"></i></div><span>${m.readAt?'読んだ':'未読'}・${esc(m.after||'未回答')}</span></div>`}).join(''):'<p class="note">まだ記録がありません。</p>';
+}
+
+/* ---- 設定 ---- */
+let setupDirty=false;
+function renderSetup(){
+  if(setupDirty)return;
+  const mt=cfg.meeting||{},ids=arr(cfg.roles).length?cfg.roles:CATALOG.map(r=>r.id);
+  $('cTitle').value=mt.title||'';$('cLead').value=String(cfg.leadDays||2);$('cDate').value=mt.date||'';$('cAgenda').value=arr(mt.agenda).join('\n');
+  let h='<legend>出る役</legend>',lay='';CATALOG.forEach(r=>{if(r.layer!==lay){lay=r.layer;h+=`<div class="lay">${esc(lay)}</div>`}h+=`<label><input type="checkbox" id="cr-${r.id}" value="${r.id}" ${ids.includes(r.id)?'checked':''}>${esc(r.role)}</label>`});$('cRoles').innerHTML=h;
+  $('cAbsent').innerHTML='<legend>会議に出ない役（材料と立場だけ出す）</legend>'+CATALOG.map(r=>`<label><input type="checkbox" id="ca-${r.id}" value="${r.id}" ${arr(cfg.absent).includes(r.id)?'checked':''}>${esc(r.role)}</label>`).join('');
+  $('cDecider').innerHTML='<legend>決裁者</legend>'+CATALOG.map(r=>`<label><input type="radio" name="decider" id="cd-${r.id}" value="${r.id}" ${cfg.decider===r.id?'checked':''}>${esc(r.role)}</label>`).join('');
+}
+$('cfgForm').addEventListener('input',()=>{setupDirty=true});
+$('cfgForm').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('cStatus').textContent='保存先につながっていません。';return}
+  const body={meeting:{title:$('cTitle').value.trim(),date:$('cDate').value,agenda:$('cAgenda').value.split('\n').map(s=>s.trim()).filter(Boolean)},
+    roles:[...$('cRoles').querySelectorAll('input:checked')].map(i=>i.value),decider:($('cDecider').querySelector('input:checked')||{}).value||'',absent:[...$('cAbsent').querySelectorAll('input:checked')].map(i=>i.value),leadDays:Number($('cLead').value)||2,updatedAt:new Date().toISOString()};
+  $('cStatus').textContent='保存しています…';try{await db.doc('meta/config').set(body);cfg=body;setupDirty=false;$('cStatus').textContent='保存しました。';renderAll()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
+
+function renderAll(){renderHead();renderBrief();renderInputs();renderRecord()}
+route();renderSetup();renderAll();
+(async()=>{
+  db=await window.claude?.use?.('db')??null;user=await window.claude?.use?.('user')??null;
+  window.claude?.use?.('sample').then(s=>{sampler=s||null;renderBrief()}).catch(()=>{});
+  renderBrief();
+  if(!db){$('conn').textContent='保存先につながっていません。claude.ai にログインして開くと、材料を貼って1枚を作れます。';return}
+  let first=true;const timer=setTimeout(()=>{$('conn').textContent='保存先にまだ届きません。少し待つか、開き直してください。'},10000);
+  const fail=e=>{clearTimeout(timer);$('conn').textContent='読み込めませんでした（'+(e?.code||'')+'）。'};
+  const ok=s=>{if(first&&!s.metadata.fromCache){first=false;clearTimeout(timer);$('conn').textContent=''}};
+  db.doc('meta/config').onSnapshot(s=>{ok(s);cfg=s.exists?{...s.data()}:{};if(!s.metadata.fromCache)renderSetup();renderAll()},fail);
+  db.collection('stances').onSnapshot(s=>{stances={};s.docs.forEach(d=>stances[d.id]={...d.data()});renderInputs()},fail);
+  db.collection('materials').onSnapshot(s=>{materials=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.at).localeCompare(String(b.at)));renderInputs()},fail);
+  db.collection('briefs').onSnapshot(s=>{briefs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?1:-1);renderAll();markRead()},fail);
+  db.collection('marks').onSnapshot(s=>{marks={};s.docs.forEach(d=>marks[d.id]={...d.data()});renderBrief();renderRecord()},fail);
+})();
+}
+</script>
+</body>
+</html>
