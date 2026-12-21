@@ -38,6 +38,11 @@ nav.tabs{background:var(--panel);padding-inline:max(4vw,16px);overflow-x:auto}
 nav.tabs .wrap{display:flex;gap:4px}
 nav.tabs a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 nav.tabs a[aria-current=page]{border-color:var(--red)}
+nav.tabs a.about{margin-left:auto;font-weight:400}
+.tn{display:inline-block;width:1.6em;height:1.6em;border-radius:50%;background:var(--ink);color:var(--bg);font:700 12px/1.6em "Inter Tight",sans-serif;text-align:center;margin-right:6px;vertical-align:1px}
+nav.tabs a[aria-current=page] .tn{background:var(--red);color:#fff}
+.when{font-size:14px;color:var(--sub);margin:-4px 0 12px}
+.next{margin:20px 0 0;font-weight:600}
 .view[hidden]{display:none}
 .note{font-size:13px;color:var(--sub)}
 #conn{font-size:13px;color:var(--sub);padding:6px max(4vw,16px) 0;margin:0}#conn:empty{display:none}
@@ -71,10 +76,16 @@ nav.tabs a[aria-current=page]{border-color:var(--red)}
 .dis{opacity:.45;text-decoration:line-through}
 .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}
 .gap{font-size:15px;margin:0 0 6px}
-.chkl{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.chkl input{width:auto}
+.chkl,.card label.chkl{display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0}.chkl input{width:20px;height:20px;min-height:0;flex:none;padding:0}
 details.ag>summary{padding:12px 14px;cursor:pointer;min-height:44px;font-weight:600}
 .ag.first{border:2px solid var(--ink)}
 .mine{background:#fff7d6}
+.start{background:var(--panel);padding:14px 18px;border-radius:4px;margin:0 0 16px}
+.start h3{font-size:17px;margin:0 0 6px}
+.start ol{margin:0;padding-left:1.4em}.start li{margin:6px 0}
+.start .st{font-size:13px;color:var(--sub);margin-left:6px}.start .st.ok{color:var(--ok);font-weight:600}
+.card.me-card{border:2px solid var(--red)}
+.who-tag{display:inline-block;font-size:12px;background:var(--ink);color:var(--bg);padding:1px 6px;border-radius:3px;margin-right:6px;vertical-align:1px}
 .ag.first header .note{color:#d5dbe0}
 .kn{margin-left:6px;min-height:32px;padding:2px 10px}.kc{font-size:12px;background:var(--red);color:#fff;padding:1px 6px;border-radius:3px;margin-left:6px}
 .srcd>summary{font-size:12px}
@@ -132,16 +143,18 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
   <label class="me" for="meSel">私の役<select id="meSel"><option value="">見るだけ</option></select></label>
 </div></header>
 <nav class="tabs"><div class="wrap">
-  <a href="#brief" data-v="brief">会議前の1枚</a>
-  <a href="#inputs" data-v="inputs">材料と立場</a>
-  <a href="#record" data-v="record">実績</a>
-  <a href="#setup" data-v="setup">設定</a>
-  <a href="#plan" data-v="plan">企画書</a>
+  <a href="#setup" data-v="setup"><span class="tn">1</span>設定</a>
+  <a href="#inputs" data-v="inputs"><span class="tn">2</span>材料と立場</a>
+  <a href="#brief" data-v="brief"><span class="tn">3</span>会議前の1枚</a>
+  <a href="#record" data-v="record"><span class="tn">4</span>実績</a>
+  <a href="#plan" data-v="plan" class="about">企画書</a>
 </div></nav>
 <p id="conn">つないでいます…</p>
 
 <main>
 <section class="view band" id="v-brief"><div class="wrap">
+  <p class="when">世話役が会議の2日前に作り、決める人が会議の前日までに読みます。ほかの役も同じ1枚を読めます。</p>
+  <div id="bStart"></div>
   <div class="row" style="margin-bottom:12px"><span id="bMark"></span><select id="bSel" aria-label="どの会議の1枚か" style="width:auto"></select></div>
   <div class="hero">
     <div class="readout">
@@ -161,12 +174,17 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
 
 <section class="view band" id="v-inputs" hidden><div class="wrap">
   <h2>材料と立場</h2>
-  <p class="note">書き起こさなくてよいです。いまある議事録、バックログ、調査報告、顧客の要望を貼ってください。立場は1行ずつ、背景は数行で足ります。1枚は、ここにあることだけを根拠に作られます。</p>
+  <p class="when">各役が、会議の2日前までに書きます。</p>
+  <p class="note" id="inHint"></p>
+  <ol class="note" style="margin:0 0 12px;padding-left:1.4em"><li>立場の4つの欄を書き、「立場を保存」を押す。求めること、譲れないこと、引き換えにできることは1行ずつ、背景は数行で足ります。</li><li>いまある議事録、バックログ、調査報告、数字を、書き直さずにそのまま貼り、種類を選んで「貼った材料を足す」を押す。資料が複数あれば1つずつ足す。言葉や数字を1枚に出したくない資料は、先に「1枚に引用しない」にチェックを入れる。</li></ol>
+  <p class="note">1枚は、ここにあることだけを根拠に作られます。</p>
   <div class="grid" id="roleCards"></div>
+  <p class="next">次は <a href="#brief">3 会議前の1枚</a>：会議の2日前に、世話役が「1枚を作る」を押します。</p>
 </div></section>
 
 <section class="view band" id="v-record" hidden><div class="wrap">
   <h2>実績</h2>
+  <p class="when">決める人が読んだか、会議の前に知らなかった点、会議のあとの「役に立った」が、会議ごとにたまります。</p>
   <div class="kpi" id="kpi"></div>
   <p class="note">最初の検証で確かめる4つに合わせています。各役が材料を出すか（材料か立場を出した役）、決裁者が知らなかった食い違いを見つけるか（知らなかった点、読んだか）、会議のあと役に立ったか、見えてはいけないものが出ていないか（漏れ止めで落とした文、「自分の考えではない」）。</p>
   <div class="hist" id="hist"></div>
@@ -174,6 +192,7 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
 
 <section class="view band" id="v-setup" hidden><div class="wrap">
   <h2>設定</h2>
+  <p class="when">世話役が、会議の1週間前までに一度だけ決めます。決めたら、このアプリを関わる人に編集できる形で共有してください。</p>
   <form class="form" id="cfgForm">
     <label for="cTitle">次の会議<input id="cTitle" placeholder="例：1月の本部会議"></label>
     <label for="cDate">日付<input id="cDate" type="date"></label>
@@ -223,12 +242,16 @@ footer{background:var(--panel);font-size:13px;color:var(--sub)}
   <p class="note">見本です。架空の会社の例です。</p>
   <p>大事にしているのは、<b>AIに決めさせないこと</b>です。合意か対立かの判定も、どの案がよいかの推薦もしません。すべての文に出典（どの資料か、誰の立場か）を付けます。書かれていないことは推測で埋めず、「足りない材料」として返します。自分についての要約が違えば、本人が「自分の考えではない」と外せます。</p>
 
-  <h2>使い方は3ステップ</h2>
+  <h2>誰が、いつ、どの画面で何をするか</h2>
+  <p>使う人は三種類です。会議を回す<b>世話役</b>、資料と立場を出す<b>各役</b>、1枚を読んで会議で決める<b>決める人</b>です。タブは、使う順に1から4の番号が付いています。画面の上の「私の役」は、はじめは「見るだけ」です。自分の役を選ぶと、ボタンが押せるようになり、自分の分が画面に出ます。</p>
   <ol class="steps">
-    <li><b>貼る。</b>参加者が、いまある資料をそのまま貼ります。立場は「求めること」「譲れないこと」「引き換えにできること」を1行ずつ、そして「背景」（なぜそう考えるか）を数行で書きます。背景があると、1枚の「なぜ求めているか」が本人の言葉で書けます。</li>
-    <li><b>押す。</b>会議の2日前に、世話役が「1枚を作る」を押します。前日では、決める人が先に動いてしまうことがあるからです。</li>
-    <li><b>読む。</b>決める人はまず「決めること」と「決める前に確かめること」だけを1画面で読みます。詳しいところは開いたときだけ。会議の前に知らなかった矛盾に印を付けます。会議のあとに「役に立った」か「変わらなかった」かを押します。</li>
+    <li><b>世話役が会議を設定する（1週間前まで）。</b>アプリを関わる人に、編集できる形で共有します。「1 設定」タブで、会議の名前と日付、議題（1行に1つ）、出る役、会議に出ない役、決裁者を決めて「保存する」を押します。</li>
+    <li><b>各役が資料と立場を出す（2日前まで）。</b>「私の役」で自分の役を選び、「2 材料と立場」タブを開きます。自分のカードが先頭に赤い枠で出ます。立場の4つの欄（求めること、譲れないこと、引き換えにできること、背景）を書いて「立場を保存」。手元の議事録やバックログをそのまま貼り、種類を選んで「貼った材料を足す」。背景があると、1枚の「なぜ求めているか」が本人の言葉で書けます。</li>
+    <li><b>世話役が1枚を作る（2日前）。</b>「3 会議前の1枚」タブで「1枚を作る」を押します。「できました」と出たら、共有した全員が同じ1枚を見られます。前日ではなく2日前なのは、決める人が読む前に根回しで先に動いてしまうことがあるからです。</li>
+    <li><b>決める人が読む（会議の前日まで）。</b>「私の役」で決裁者を選んで1枚を開くと、読んだ日時が記録されます。まず「まずここだけ読む」で、各議題の決める問いと確かめることを読みます。知らなかった行には「知らなかった」を押します。詳しく見たい議題だけ「議題1を詳しく」を開きます。</li>
+    <li><b>会議のあとに一度だけ押す。</b>決める人が「役に立った」か「変わらなかった」かを押します。「4 実績」タブに、会議ごとにたまっていきます。</li>
   </ol>
+  <p>ほかの役も、自分の役を選んで同じ1枚を読めます。自分の行が本人の考えと違えば「自分の考えではない」を押すと、その行は全員の画面で取り消し線になります。</p>
   <p>見られるのは、このアプリを開ける社内の人だけです。言葉を引用されたくない材料は、貼るときに「1枚に引用しない」を選べます。決める人が貼った材料は、はじめから引用しない設定です。</p>
 
   <h2>なぜこの形か：最初の案は誰にも選ばれなかった</h2>
@@ -347,9 +370,22 @@ $('meSel').addEventListener('change',e=>{me=e.target.value;try{localStorage.setI
 const cur=()=>briefs.length?(briefs.find(b=>b.id===sel)||briefs.find(b=>b.id===mtId())||briefs[0]):SAMPLE;
 const mk=(bid,role)=>marks[bid+'__'+role]||{};
 const openUI=new Set();
+function startGuide(){
+  const mt=cfg.meeting||{},rs=roles(),set=!!(mt.date&&arr(mt.agenda).length&&cfg.decider);
+  const inp=rs.filter(r=>materials.some(m=>m.role===r.id)||STANCE.some(([k])=>stances[r.id]?.[k])).length;
+  const st=(ok,t)=>`<span class="st${ok?' ok':''}">${ok?'済み':''}${t?(ok?'　':'')+t:''}</span>`;
+  return `<div class="start"><h3>はじめ方：まだ1枚がありません</h3><ol>
+  <li><span class="who-tag">世話役</span><a href="#setup">1 設定</a>タブで、次の会議の日付と議題（1行に1つ）、出る役、決裁者を決めて保存する。${st(set,set?'':'まだ')}</li>
+  <li><span class="who-tag">全員</span>画面の上の「私の役」で、自分の役を選ぶ。${st(!!me,me?rn(me):'いまは「見るだけ」')}</li>
+  <li><span class="who-tag">各役</span><a href="#inputs">2 材料と立場</a>タブの自分のカードに、立場の4つの欄を書いて「立場を保存」、手元の資料をそのまま貼って「貼った材料を足す」。${st(inp>0&&inp===rs.length,`${inp}／${rs.length}役が出した`)}</li>
+  <li><span class="who-tag">世話役</span>会議の${Number(cfg.leadDays)||2}日前に、このタブ（3 会議前の1枚）の「1枚を作る」を押す。</li>
+  <li><span class="who-tag">決裁者</span>「私の役」で決裁者を選んで読み、知らなかった行に「知らなかった」を押す。会議のあとに「役に立った」か「変わらなかった」を押す。</li>
+  </ol></div>`;
+}
 function renderBrief(){
   const b=cur(),isS=b===SAMPLE,items=arr(b.items);
-  $('bMark').innerHTML=isS?'<span class="sample">見本</span> <span class="note">まだ1枚がありません。設定で次の会議を決め、材料を貼ってから「1枚を作る」を押してください。</span>':'';
+  $('bMark').innerHTML=isS?'<span class="sample">見本</span> <span class="note">下は見本の1枚です。</span>':'';
+  $('bStart').innerHTML=isS?startGuide():'';
   $('bSel').hidden=!briefs.length;
   $('bSel').innerHTML=briefs.map(x=>`<option value="${esc(x.id)}" ${x===b?'selected':''}>${esc(x.title||'')} ${fmt(x.id)}</option>`).join('');
   const nClash=items.reduce((a,i)=>a+arr(i.clashes).length,0),dm=isS?{}:mk(b.id,cfg.decider),newC=arr(dm.newClashes).length;
@@ -519,10 +555,12 @@ $('genBtn').addEventListener('click',()=>generate());
 
 /* ---- 材料と立場 ---- */
 function renderInputs(){
-  const rs=roles(),focus=document.activeElement?.id||'';
+  const rs0=roles(),focus=document.activeElement?.id||'';
+  const rs=rs0.filter(r=>r.id===me).concat(rs0.filter(r=>r.id!==me));
+  $('inHint').textContent=rs0.some(r=>r.id===me)?`あなた（${rn(me)}）のカードを先頭に、赤い枠で出しています。自分のカードに書いてください。`:'画面の上の「私の役」で自分の役を選ぶと、自分のカードが先頭に出ます。';
   if(focus.startsWith('s-')||focus.startsWith('m-'))return;
   $('roleCards').innerHTML=rs.map(r=>{const s=stances[r.id]||{},ms=materials.filter(m=>m.role===r.id);
-    return `<div class="card" data-role="${r.id}"><div class="l">${esc(r.layer)}</div><h3>${esc(r.role)}${r.id===cfg.decider?'（決裁者）':''}${r.id===me?'（私）':''}</h3>
+    return `<div class="card${r.id===me?' me-card':''}" data-role="${r.id}"><div class="l">${esc(r.layer)}</div><h3>${esc(r.role)}${r.id===cfg.decider?'（決裁者）':''}${r.id===me?'（私）':''}</h3>
     ${STANCE.map(([k,l])=>`<label for="s-${r.id}-${k}">${l}${k==='background'?`<textarea id="s-${r.id}-${k}" placeholder="経緯、前提、守りたいもの、過去にあったこと。数行で">${esc(s[k]||'')}</textarea>`:`<input id="s-${r.id}-${k}" value="${esc(s[k]||'')}" placeholder="1行で">`}</label>`).join('')}
     <label class="chkl"><input type="checkbox" id="s-${r.id}-bgq" ${s.bgQuiet===false?'':'checked'}>背景は1枚に書かない（理由づけにだけ使う）</label>
     <div class="row" style="margin-top:8px"><button class="sm" type="button" data-save="${r.id}">立場を保存</button><span class="note" id="st-${r.id}"></span></div>
@@ -570,7 +608,7 @@ $('cfgForm').addEventListener('input',()=>{setupDirty=true});
 $('cfgForm').addEventListener('submit',async e=>{e.preventDefault();if(!db){$('cStatus').textContent='保存先につながっていません。';return}
   const body={meeting:{title:$('cTitle').value.trim(),date:$('cDate').value,agenda:$('cAgenda').value.split('\n').map(s=>s.trim()).filter(Boolean)},
     roles:[...$('cRoles').querySelectorAll('input:checked')].map(i=>i.value),decider:($('cDecider').querySelector('input:checked')||{}).value||'',absent:[...$('cAbsent').querySelectorAll('input:checked')].map(i=>i.value),leadDays:Number($('cLead').value)||2,updatedAt:new Date().toISOString()};
-  $('cStatus').textContent='保存しています…';try{await db.doc('meta/config').set(body);cfg=body;setupDirty=false;$('cStatus').textContent='保存しました。';renderAll()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
+  $('cStatus').textContent='保存しています…';try{await db.doc('meta/config').set(body);cfg=body;setupDirty=false;$('cStatus').innerHTML='保存しました。次は <a href="#inputs">2 材料と立場</a> で、各役に資料と立場を出してもらいます。';renderAll()}catch(err){$('cStatus').textContent='保存できませんでした（'+(err.code||'')+'）。'}});
 
 function renderAll(){renderHead();renderBrief();renderInputs();renderRecord()}
 route();renderSetup();renderAll();
@@ -583,8 +621,8 @@ route();renderSetup();renderAll();
   const fail=e=>{clearTimeout(timer);$('conn').textContent='読み込めませんでした（'+(e?.code||'')+'）。'};
   const ok=s=>{if(first&&!s.metadata.fromCache){first=false;clearTimeout(timer);$('conn').textContent=''}};
   db.doc('meta/config').onSnapshot(s=>{ok(s);cfg=s.exists?{...s.data()}:{};if(!s.metadata.fromCache)renderSetup();renderAll()},fail);
-  db.collection('stances').onSnapshot(s=>{stances={};s.docs.forEach(d=>stances[d.id]={...d.data()});renderInputs()},fail);
-  db.collection('materials').onSnapshot(s=>{materials=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.at).localeCompare(String(b.at)));renderInputs()},fail);
+  db.collection('stances').onSnapshot(s=>{stances={};s.docs.forEach(d=>stances[d.id]={...d.data()});renderInputs();renderBrief()},fail);
+  db.collection('materials').onSnapshot(s=>{materials=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.at).localeCompare(String(b.at)));renderInputs();renderBrief()},fail);
   db.collection('briefs').onSnapshot(s=>{briefs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.id<b.id?1:-1);renderAll();markRead()},fail);
   db.collection('marks').onSnapshot(s=>{marks={};s.docs.forEach(d=>marks[d.id]={...d.data()});renderBrief();renderRecord()},fail);
 })();
