@@ -1,6 +1,6 @@
 // Each viewer's own plans (private) and the items they publish to the company (shared).
 {
-const {K,EK,SC,START,use,readPlan,esc}=self.R,$=s=>document.querySelector(s);
+const P=self.PROMPTS,{K,EK,SC,use,readPlan,esc}=self.R,$=s=>document.querySelector(s);
 const ALL=[...K,...EK];
 // 公開したら、自分のページのアドレスに書きかえる（チャットに渡す文章に入る）
 const LINK='（公開したページのアドレス）';
@@ -13,19 +13,7 @@ const newId=()=>'p'+Date.now().toString(36);
 const pubOf=x=>({title:String(x.title||''),date:String(x.date||''),items:ALL.map((k,i)=>({k,...it(x,i)})).filter(y=>y.v==3&&y.t.trim()).map(y=>({k:y.k,t:y.t}))});
 const mineShared=()=>SH.find(d=>d.id==me)?.plans||{};
 const cp=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{const c=$('#mct');c.hidden=false;c.value=t;c.select();say('下の欄の文章を選んでコピーしてください。')}};
-const chat=()=>START+`
-## ページへの記録
-
-相手は、アーティファクト ${LINK} を横に開いて話しています。相手が計画書を望むか「ページに書いて」と言ったら、計画書をチャットに出すかわりに、このアーティファクトのデータベースに書きます。
-
-- 書く場所は data/users/${me||'（相手のid）'}/（英数字の名前）。${me?'':'idは、アーティファクトのデータを扱う道具で調べる。'}
-- 形は {"title":"テーマを数語で","date":"YYYY-MM-DD","items":{"0":{"t":"本文","v":0}}}。itemsの番号は、${ALL.map((k,i)=>i+'が'+k).join('、')}。
-- vは公開範囲。${SC.map((k,i)=>i+'が'+k).join('、')}。いつも0から始め、相手が選んだときだけ変える。
-- 会話に出てこなかった項目は、空の文字にする。推測で埋めない。
-- 前に書いた計画書に書き足すときは、先に読んで、変わった項目だけ書き直す。
-- shared、to、keysには書かない。人に渡すのも会社への公開も、相手がページのボタンで行う。
-- 書いたら「ページに書きました」とだけ伝える。書ける道具がないときは、計画書をチャットに出し、ページの「計画書を貼って取り込む」に貼ってもらう。
-`;
+const chat=()=>P.START+P.toPage({link:LINK,me,ks:ALL,sc:SC});
 const put=(id,k,f,v)=>{const p=pend[id]||={};if(k=='title')p.title=v;else((p.items||={})[k]||={})[f]=v;clearTimeout(tm);tm=setTimeout(flush,600);say('保存しています。')};
 function flush(){clearTimeout(tm);const w=pend;pend={};for(const id in w)q=q.then(()=>own(id).update(w[id])).then(()=>say('保存しました。'),fail);return q}
 const fail=e=>say(e?.code=='invalid_argument'?'保存できませんでした。このページに書き込む権限がないようです。ページの持ち主に、共有の設定を確かめてください。':'保存できませんでした。少し待ってから、もう一度試してください。');

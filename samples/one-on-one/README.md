@@ -14,6 +14,7 @@
 | 試作品の作りと確認 | [docs/bocchi/04-prototype.md](docs/bocchi/04-prototype.md) |
 | 意思決定ログ | [decisions/](decisions/)（9件） |
 | 試作品 | [artifact/one-on-one.html](artifact/one-on-one.html) と [artifact/rec.js](artifact/rec.js)（Claudeアーティファクト） |
+| AIへのプロンプト | [artifact/prompts.js](artifact/prompts.js)（話し方の決まり、テーマごとの問い、チャットに貼る文章） |
 
 フォルダ名 `one-on-one` は、名前が変わっても直さなくてよいように、中身をそのまま表す言葉にしました。
 
@@ -35,7 +36,7 @@
 
 アーティファクトとして公開して使います。
 
-1. `artifact/one-on-one.html` を `index.html` として、`rec.js` と一緒に公開する。
+1. `artifact/one-on-one.html` を `index.html` として、`prompts.js`、`rec.js` と一緒に公開する。
 2. `rec.js` のはじめにある `LINK` を、公開したページのアドレスに書きかえる。
 3. 使う機能（`db`、`user`、`sample`。声を使うなら `dictation` と `tts`）と、記録のきまりを宣言する。きまりは [04-prototype.md](docs/bocchi/04-prototype.md) にあります。
 4. 使ってもらう人には、書き込みもできる権限（Contributor）で共有する。見るだけの権限だと、記録を残せません。

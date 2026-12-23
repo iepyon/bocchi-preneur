@@ -9,7 +9,7 @@ const assert = require('assert');
 const { makeStore, makeClaude } = require('./mock');
 
 const dir = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(dir, 'one-on-one.html'), 'utf8').replace('<script src="rec.js"></script>', () => `<script>${fs.readFileSync(path.join(dir, 'rec.js'), 'utf8')}</script>`);
+const html = fs.readFileSync(path.join(dir, 'one-on-one.html'), 'utf8').replace(/<script src="([\w.-]+)"><\/script>/g, (_, f) => `<script>${fs.readFileSync(path.join(dir, f), 'utf8')}</script>`);
 const people = { u_a: '見本 はな', u_b: '見本 そら', u_c: '見本 うみ' };
 const errs = [];
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
