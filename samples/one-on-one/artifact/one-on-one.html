@@ -118,8 +118,8 @@ dialog{border:0;padding:24px;border-radius:28px;background:var(--c-high);color:v
 <button class="fab" id="fab"><svg class="i"><use href="#i-add"/></svg>記録を足す</button>
 </section>
 <section id="sh" hidden>
-<div class="blk"><h2>あなたに渡された記録</h2><p class="m">渡した人と、あなただけが読めます。1on1では「そう思ったきっかけは？」と、1つ聞くところから始めると話が続きます。</p><div class="g2" id="rcv"></div></div>
-<div class="blk" style="margin-top:16px"><h2>会社に公開された記録</h2><p class="m">このページを開ける会社の人が読めます。</p><div class="g2" id="shl"><p>記録を読み込んでいます。</p></div></div>
+<div class="blk"><h2>あなたに渡された記録</h2><p class="m">中身を読めるのは、渡した人と、選ばれた人だけです。1on1では「そう思ったきっかけは？」と、1つ聞くところから始めると話が続きます。</p><div class="g2" id="rcv"></div></div>
+<div class="blk" style="margin-top:16px"><h2>会社に公開された記録</h2><p class="m">このページを使える会社の人が読めます。見るだけの権限の人や、リンクで開いた社外の人には出ません。</p><div class="g2" id="shl"><p>記録を読み込んでいます。</p></div></div>
 </section>
 <section id="ab" hidden>
 <div class="hero"><h2>1on1の前の日に、少しだけひとりで話してみる</h2><p>1on1が近づいているのに、話すことが決まらない。話したあとも、何を決めたか、いつのまにか忘れている。1on1 on Claudeは、その「前」と「あと」だけを手伝う道具です。1on1そのものは、いままでどおり人どうしで話します。</p></div>
@@ -129,7 +129,7 @@ dialog{border:0;padding:24px;border-radius:28px;background:var(--c-high);color:v
 <div class="blk"><h2>使い方は、話す、残す、渡す</h2><div class="g3">
 <div class="card"><span class="av"><svg class="i"><use href="#i-chat"/></svg></span><h3>話す</h3><p>テーマを選んで「文章をコピー」を押し、いつものClaudeのチャットに貼って送ります。すると、最初の問いが返ってきます。声で話しても大丈夫です。</p><p class="m">気持ちの話では、計画も、やることも、すすめません。「ただ聞いてほしい」と言えば、問いを止めて聞くように頼んであります。</p></div>
 <div class="card"><span class="av"><svg class="i"><use href="#i-note"/></svg></span><h3>残す</h3><p>話し終えたら、Claudeに「計画書にして」と頼みます。出てきた文章をここに貼ると、項目に分かれて「自分の記録」に入ります。言葉はあとから直せます。</p><p class="m">このページに残るのは、貼った分だけです。会話そのものは入りません。</p></div>
-<div class="card"><span class="av"><svg class="i"><use href="#i-send"/></svg></span><h3>渡す</h3><p>はじめは、どの項目も自分にしか見えません。見せたい項目だけ範囲を変え、相手を選んで「渡す」を押します。ここまで押して、はじめて相手に届きます。</p><p class="m">相手にも、先に「自分の記録」を一度開いてもらいます。まだなら、文章をコピーして送れます。</p></div>
+<div class="card"><span class="av"><svg class="i"><use href="#i-send"/></svg></span><h3>渡す</h3><p>はじめは、どの項目も自分にしか見えません。見せたい項目だけ範囲を変え、相手を選んで「渡す」を押します。渡す内容をもう一度見せるので、確かめて「渡す」を押すと、はじめて相手に届きます。</p><p class="m">相手にも、先に「自分の記録」を一度開いてもらいます。まだなら、文章をコピーして送れます。</p></div>
 </div></div>
 <div class="blk"><h2>やりたいことを、一段大きく考える</h2><p>AIで作業が早くなると、「同じことを、もっと早く」だけでは、自分の役割の話になりません。「ミッション」では、小さく出た答えを3つの向きに広げる問いが入ります。</p><div class="g3">
 <div class="card out"><h3>先を見る</h3><p class="m">作業の先で、誰がどうなっていてほしいか</p><p>「障害を直す」から、「同じ障害で夜中に呼ばれる人を減らす」へ。</p></div>
@@ -139,10 +139,10 @@ dialog{border:0;padding:24px;border-radius:28px;background:var(--c-high);color:v
 <div class="blk"><h2>1on1が終わったら</h2><p>残した記録を開いて「続きを話す」を選びます。前に書いたことを入れた文章がコピーされるので、Claudeに貼ると、そのあとのことを聞いてきます。うまくいかなかったことも、まだやっていないことも、そのままで大丈夫です。書き足す文章を貼り戻すと、どこが変わるかを確かめてから、同じ記録に残せます。</p></div>
 <div class="blk"><h2>誰に、何が見える？</h2><div class="card"><dl class="sees">
 <div><span class="av"><svg class="i"><use href="#i-chat"/></svg></span><dt>Claudeとの会話</dt><dd>このページにも、1on1の相手にも届きません。自分のClaudeの履歴に残ります。会社が契約しているClaudeでは、管理者が会話を取り出せることがあります。</dd></div>
-<div><span class="av"><svg class="i"><use href="#i-lock"/></svg></span><dt>自分だけ</dt><dd>はじめの状態です。ほかの人が開いても、ページの持ち主が開いても、出てきません。</dd></div>
-<div><span class="av"><svg class="i"><use href="#i-person"/></svg></span><dt>1on1の相手、チーム</dt><dd>選んだ項目と題が、選んだ人にだけ見えます。見せていない項目があることは、相手には出ません。</dd></div>
-<div><span class="av"><svg class="i"><use href="#i-domain"/></svg></span><dt>会社</dt><dd>公開した項目と題が、名前つきで「みんなの記録」に並びます。同僚がClaudeと話すとき、材料として入ることもあります。選べるのは「ミッション」だけです。</dd></div>
-</dl></div><p>「仕事への気持ち」を渡せるのは1on1の相手1人まで、「自由に話す」はチームまでです。渡したものは、あとからやめられます。ただ、もう読まれた分は取り消せません。</p><p class="m">このページの持ち主には、誰がいつ開いたかが見えることがあります。見え方はページの作りで決まるので、持ち主が作り替えると変わりえます。気になることは、書かなくて大丈夫です。</p></div>
+<div><span class="av"><svg class="i"><use href="#i-lock"/></svg></span><dt>自分だけ</dt><dd>はじめの状態です。ほかの人が開いても、ページの持ち主が開いても、出てきません。ただし「続きを話す」でコピーする文章には入るので、貼る先は自分のClaudeだけにします。</dd></div>
+<div><span class="av"><svg class="i"><use href="#i-person"/></svg></span><dt>1on1の相手、チーム</dt><dd>選んだ項目と題が、選んだ人にだけ見えます。書いていない項目と、見せていない項目は、相手には区別がつきません。ほかの人には、中身も相手の名前も出ません。ただ、「誰が、いつ、何人に渡したか」の数は、ページを開ける会社の人が調べれば分かります。</dd></div>
+<div><span class="av"><svg class="i"><use href="#i-domain"/></svg></span><dt>会社</dt><dd>公開した項目と題が、名前つきで「みんなの記録」に並びます。ページの持ち主は、公開された記録を消したり直したりできます。同僚がClaudeと話すとき、材料として入ることもあります。選べるのは「ミッション」だけです。</dd></div>
+</dl></div><p>「仕事への気持ち」を渡せるのは1on1の相手1人まで、「自由に話す」はチームまでです。渡したものは、あとからやめられます。ただ、もう読まれた分は取り消せません。</p><p class="m">このページの持ち主には、誰がいつ開いたかが見えることがあります。いまの作りでは、持ち主も「自分だけ」の項目を読めません。ただ、持ち主や編集できる人がページを作り替えれば、読めるようにもでき、そのことは自動では知らされません。人に読まれて困ることは、書かないでください。</p></div>
 <div class="blk"><h2>記録を渡された人へ</h2><p>「みんなの記録」を開くと、「あなたに渡された記録」に出ています。書いてあるのは、その人が見せると決めたことです。返事を書く場所はありません。読んで、1on1で聞いてください。「向いていると思う」「頑張って」と先に言うより、「そう思ったきっかけは？」と1つ聞くほうが、話が続きます。</p></div>
 <div class="blk"><h2>なぜ、前とあとだけなのか</h2><div class="g3">
 <div class="card out"><h3>1on1は、人が話す時間だから</h3><p>1on1のあいだ、アプリは使いません。録音もしません。Claudeには、答えを決めず、点数も評価も付けないように頼んであります。</p></div>
@@ -155,7 +155,8 @@ dialog{border:0;padding:24px;border-radius:28px;background:var(--c-high);color:v
 <dialog id="dadd" aria-labelledby="dat"><h2 id="dat">記録を足す</h2><div class="f"><label for="apa">Claudeが書いた計画書や記録を貼る</label><textarea id="apa" placeholder="ここに貼る"></textarea><p id="apn" class="m" role="status"></p></div><div class="end"><button class="btn text" data-close>やめる</button><button class="btn fill" id="apb">残す</button></div><h3>自分で書き始める</h3><div class="row"><button class="chip" data-mn="ミッション">ミッション</button><button class="chip" data-mn="仕事への気持ち">仕事への気持ち</button><button class="chip" data-mn="自由に話す">自由に話す</button></div></dialog>
 <dialog id="dmer" aria-labelledby="dmt"><h2 id="dmt">変わるところを確かめる</h2><p class="m">外したところは、いまの文のままにします。見せる範囲と、もう渡した内容は変わりません。</p><div id="dml"></div><div class="end"><button class="btn text" data-close>やめる</button><button class="btn fill" id="dmb">この記録に残す</button></div></dialog>
 <dialog id="dsee" aria-labelledby="dst"><h2 id="dst">見え方を確かめる</h2><div id="dsb" class="sheet"></div><div class="end"><button class="btn text" data-close>閉じる</button><button class="btn tone" id="dsc"><svg class="i"><use href="#i-copy"/></svg>この文章をコピー</button></div></dialog>
-<dialog id="ddel" aria-labelledby="ddt"><h2 id="ddt">この記録を消しますか</h2><p>元に戻せません。渡した分も公開した分も、いっしょに見えなくなります。</p><div class="end"><button class="btn text" data-close>やめる</button><button class="btn text err" id="ddb">消す</button></div></dialog>
+<dialog id="dgo" aria-labelledby="dgt"><h2 id="dgt"></h2><p id="dgn"></p><div id="dgb" class="card out sheet"></div><div class="end"><button class="btn text" data-close>やめる</button><button class="btn fill" id="dgk"></button></div></dialog>
+<dialog id="ddel" aria-labelledby="ddt"><h2 id="ddt">この記録を消しますか</h2><p>元に戻せません。渡した分も公開した分も、いっしょに見えなくなります。もう読まれた分や、コピーした文章は残ります。</p><div class="end"><button class="btn text" data-close>やめる</button><button class="btn text err" id="ddb">消す</button></div></dialog>
 <dialog id="dcp" aria-labelledby="dct"><h2 id="dct">コピーできませんでした</h2><p>下の文章を選んで、コピーしてください。</p><textarea id="dcv" readonly aria-label="コピーする文章"></textarea><div class="end"><button class="btn text" data-close>閉じる</button></div></dialog>
 <script src="prompts.js"></script>
 <script src="app.js"></script>
