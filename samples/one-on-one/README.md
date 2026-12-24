@@ -35,7 +35,7 @@
 1. `artifact/one-on-one.html` を `index.html` として、`prompts.js`、`app.js`、`rec.js` と一緒に公開する。
 2. `rec.js` のはじめにある `LINK` を、公開したページのアドレスに書きかえる。
 3. 使う機能（`db` と `user`）と、記録のきまりを宣言する。きまりは [04-prototype.md](docs/bocchi/04-prototype.md) にあります。
-4. 使ってもらう人には、書き込みもできる権限（Contributor）で共有する。見るだけの権限だと、記録を残せません。
+4. 使ってもらう人には、書き込みもできる権限（Contributor）で共有する。見るだけの権限だと、記録を残すことも、みんなの記録を読むこともできません。
 
 動きの確認は、`npm i jsdom` のあと、リポジトリのルートで `node samples/one-on-one/artifact/test/e2e.js` を実行すると流せます。
 
