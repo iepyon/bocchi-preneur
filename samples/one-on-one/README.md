@@ -12,7 +12,7 @@
 | 進んだ工程 | 3 試作（本人が触って直している途中）。1 調査の宿題（本物の人への聞き取り）は、まだ |
 | 企画メモ | [docs/bocchi/01-concept.md](docs/bocchi/01-concept.md)（企画の芯、確かめる前提7つ、本人が決めること） |
 | 試作品の作りと確認 | [docs/bocchi/04-prototype.md](docs/bocchi/04-prototype.md)（使う流れ、テーマごとの違い、使ってもらう前に伝えること） |
-| 意思決定ログ | [decisions/](decisions/)（13件） |
+| 意思決定ログ | [decisions/](decisions/)（11件。番号は、まとめたあとも変えていない） |
 | 試作品 | [artifact/one-on-one.html](artifact/one-on-one.html)、[artifact/app.js](artifact/app.js)、[artifact/rec.js](artifact/rec.js)（Claudeアーティファクト） |
 | Claudeに貼る文章 | [artifact/prompts.js](artifact/prompts.js)（話し方の決まり、テーマごとの問いと項目、見せられる広さの上限） |
 
