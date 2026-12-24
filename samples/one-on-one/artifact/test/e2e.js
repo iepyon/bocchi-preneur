@@ -1,4 +1,4 @@
-// 1on1 on Claude を、手元で真似た保存場所で一通り動かして確かめる。見た目と、本物のClaudeの返事は確かめない。
+// イイタイコトイエール を、手元で真似た保存場所で一通り動かして確かめる。見た目と、本物のClaudeの返事は確かめない。
 const { JSDOM, VirtualConsole } = require('jsdom'), { webcrypto } = require('crypto'), fs = require('fs'), path = require('path'), assert = require('assert');
 const { makeStore, makeClaude } = require('./mock');
 const dir = process.argv[2] || path.resolve(__dirname, '..');
@@ -29,9 +29,9 @@ const plan = out('# 計画：障害対応を任されたい\n日付：2026-12-24
 const recs = (s, u = 'u_a') => Object.entries(s.docs).filter(([p]) => new RegExp(`^data/users/${u}/p`).test(p)).map(([p, d]) => ({ id: p.split('/').pop(), ...d }));
 (async () => {
   const s = makeStore(), A = open(s, 'u_a', '');
-  assert(A.vis('#home') && [...A.d.querySelectorAll('#themes b')].map((e) => e.textContent).join() === 'ミッション,仕事への気持ち,自由に話す' && A.$('#n0').hasAttribute('aria-current')); ok('はじめの画面にテーマが3つ出る');
+  assert(A.vis('#home') && [...A.d.querySelectorAll('#themes b')].map((e) => e.textContent).join() === 'ミッション,仕事への気持ち,自由に話す' && A.$('#n0').hasAttribute('aria-current')); const NAME = 'イイタイコトイエール'; assert(A.d.title === NAME && A.text('#ttl') === NAME && A.text('#home').includes('1on1の前に') && A.text('#ab').includes(NAME + 'は、その「前」と「あと」') && !/on Claude/.test(html)); ok('はじめの画面に名前と、テーマが3つ出る');
   await A.click('#t0'); assert(A.vis('#flow') && A.text('#flow').includes('いつものClaudeで話す')); assert(A.text('#flow').includes('先を見る') && A.text('#flow').includes('見本の記録も入れる') && !A.$('#mat').checked);
-  await A.click('#cpy'); let c = A.w.copied[0]; assert(c.includes('もう一段大きくするなら') && c.includes('この3か月で、またやりたいと思った仕事は何でしたか。') && c.includes('### 相手に頼みたいこと') && !c.includes('早見さん（') && c.includes('1つのコードブロック')); assert(A.$('#opn').classList.contains('fill') && A.$('#opn').href === 'https://claude.ai/new' && A.$('#opn').target === '_blank' && A.text('#snack').includes('コピーしました')); ok('文章をコピーすると、Claudeを開くボタンが次になる');
+  await A.click('#cpy'); let c = A.w.copied[0]; assert(c.includes('もう一段大きくするなら') && c.includes('この3か月で、またやりたいと思った仕事は何でしたか。') && c.includes('### 相手に頼みたいこと') && !c.includes('早見さん（') && c.includes('1つのコードブロック') && c.includes(`「${NAME}」というページ`)); assert(A.$('#opn').classList.contains('fill') && A.$('#opn').href === 'https://claude.ai/new' && A.$('#opn').target === '_blank' && A.text('#snack').includes('コピーしました')); ok('文章をコピーすると、Claudeを開くボタンが次になる');
   await A.pick('#mat', 'x'); A.$('#mat').checked = true; A.$('#mat').dispatchEvent(new A.w.Event('change', { bubbles: true })); await tick(); await A.click('#cpy'); c = A.w.copied.at(-1); assert(c.includes('早見さん（カスタマーサポート）') && c.includes('書いた人は架空')); ok('見本の記録は、選んだときだけ、架空と断って入る');
   await A.click('#psb'); assert(A.text('#psn').includes('貼ってください')); await A.type('#pst', 'こんにちは'); await A.click('#psb'); assert(A.text('#psn').includes('見つかりません') && A.$('#pst').value === 'こんにちは' && !recs(s).length); ok('空や、項目のない文章では残さず、理由を出す');
   await A.type('#pst', plan); await A.click('#psb'); await until(() => A.vis('#my') && A.$('#mt')?.value, '記録'); let r = recs(s)[0]; assert.equal(r.title, '障害対応を任されたい'); assert.deepEqual([0, 3, 4, 5, 6].map((i) => [r.items[i].t, r.items[i].v]), [['面談で伝える', 0], ['障害対応は自分が見たい', 1], ['AIと違う読みが当たった', 0], ['次の障害に最初から入る', 3], ['', 0]]); assert(!JSON.stringify(s.docs).includes('コピーしてページ')); assert(A.w.location.hash === '#record' && A.vis('#back') && A.vis('#priv')); assert.equal(A.$('#ms3').value, '1'); ok('貼ると題と項目に分かれて残り、記録の画面が開く。前後の説明は入らない');

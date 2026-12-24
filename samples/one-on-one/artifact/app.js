@@ -49,7 +49,7 @@ function smp(){const f=P.formOf('ミッション'),b=(L)=>`<div class="talk">${L
  $('#smp').innerHTML=`<p class="m">見本です。出てくる人は、みんな架空です。</p><div class="seg" role="group" aria-label="見本の場面">${XT.map((l,i)=>`<button data-xn="${i}" aria-pressed="${X.n==i}">${l}</button>`).join('')}</div>${body}<div class="row">${X.n?`<button class="btn line" data-xn="${X.n-1}">戻る</button>`:''}${X.n<3?`<button class="btn fill" data-xn="${X.n+1}">次は「${XT[X.n+1]}」</button>`:'<a class="btn fill" href="#talk">自分の話をしてみる</a>'}</div>`}
 
 // ---- 行き先。#record は開いている記録、#after はその続きを話す手順
-const TT={talk:'1on1 on Claude',mine:'自分の記録',shared:'みんなの記録',about:'趣旨',sample:'見本'};
+const TT={talk:'イイタイコトイエール',mine:'自分の記録',shared:'みんなの記録',about:'趣旨',sample:'見本'};
 let was='';
 function view(){let h=location.hash.slice(1),m=h.match(/^talk-([1-3])$/);if((h=='after'&&!F.rec)||(h=='record'&&!self.recs?.cur()))h='mine';if(!m&&!TT[h]&&!['record','after'].includes(h))h='talk';
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
