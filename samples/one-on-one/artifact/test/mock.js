@@ -13,10 +13,10 @@ function makeStore() {
 }
 const meta = { fromCache: false, hasPendingWrites: false };
 
-function makeClaude(store, me, people, sample, level = 'interact') {
+function makeClaude(store, me, people, sample, level = 'interact', room = null) {
   const trip = (op, p) => { const c = store.fail?.(op, p, me); if (c) throw no(c); };
   const mayRead = (p) => { const s = p.split('/'); return s[0] === 'data' ? s[1] === 'users' && s[2] === me : level !== 'view' && ['shared', 'keys', 'to'].includes(s[0]); };
-  const mayWrite = (p) => { const s = p.split('/'); return level !== 'view' && (s[0] === 'data' ? s[1] === 'users' && s[2] === me && s.length === 4 : ['shared', 'keys', 'to'].includes(s[0]) && s[1] === me && s.length === 2); };
+  const mayWrite = (p) => { const s = p.split('/'); return level !== 'view' && (s[0] === 'data' ? s[1] === 'users' && s[2] === me && (s.length === 4 || s.length === 6) : ['shared', 'keys', 'to'].includes(s[0]) && s[1] === me && s.length === 2); };
   const snap = (p) => ({ id: p.split('/').pop(), exists: mayRead(p) && p in store.docs, data: () => mayRead(p) ? clone(store.docs[p]) : undefined, metadata: meta });
   const watch = (f, next) => { let on = true; const l = () => on && next(f()); store.ls.add(l); setTimeout(l, 0); return () => { on = false; store.ls.delete(l); }; };
   const write = (p, f) => { trip('write', p); if (!mayWrite(p)) throw no('invalid_argument'); f(); store.fire(); };
@@ -40,6 +40,6 @@ function makeClaude(store, me, people, sample, level = 'interact') {
     async profiles(a) { return Object.fromEntries(a.map((i) => [i, prof(i)])); },
     async search(q) { return Object.keys(people).filter((i) => q && people[i].includes(q)).map(prof); },
   };
-  return { use: async (n) => ({ db, user, sample: sample || null })[n] ?? null };
+  return { use: async (n) => ({ db, user, room, sample: sample || null })[n] ?? null };
 }
 module.exports = { makeStore, makeClaude };

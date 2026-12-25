@@ -4,14 +4,15 @@ const P=self.PROMPTS,{$,esc,ic,SC,use,snack,copy,scope,setScope,seg,sheet}=self.
 // Which items a record has, and how widely they may be shown, comes from its theme. Records kept before themes were
 // stored have none: they keep their 12 items and every scope they had.
 const fm=x=>P.formOf(x.theme),all=x=>{const f=fm(x);return[...f.ks,...f.ek]};
-// 公開したら、自分のページのアドレスに書きかえる（チャットに渡す文章に入る）
-const LINK='（公開したページのアドレス）';
+const LINK=P.LINK;
 let db,uu,me,cn,sb,gotShared,PL=null,SH=[],cur=null,pend={},tm,q=Promise.resolve(),started,mer=null,see=1,names={},lh='',sh='',priv,TO=[],turn=0,mineOk=0,toOk=0,shOk=0,ro=0,busy='',go=null;
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
-const say=t=>snack(t),load=t=>{$('#mst').textContent=t};
+const say=(t,ms)=>snack(t,ms),load=t=>{$('#mst').textContent=t};
 // every read of an item goes through here, so a scope past the theme's limit is private everywhere: on screen, when handing over, when publishing
-const it=(x,i)=>{const y=x.items?.[i]||{},v=+y.v;return{t:typeof y.t=='string'?y.t:'',v:[1,2,3].includes(v)&&v<=fm(x).max?v:0}};
-const own=id=>db.doc(`data/users/${me}/${id}`);
+// A record that Claude wrote from the chat has no scope of its own until its owner has seen it here: whatever v it came with counts as 0
+const anew=x=>x.from=='chat'&&!x.ok;
+const it=(x,i)=>{const y=x.items?.[i]||{},v=anew(x)?0:+y.v;return{t:typeof y.t=='string'?y.t:'',v:[1,2,3].includes(v)&&v<=fm(x).max?v:0}};
+const own=id=>db.doc(`data/users/${me}/${id}`),ring=()=>db.doc(`data/users/${me}/ring/own/key`);
 const newId=()=>'p'+Date.now().toString(36);
 const pubOf=x=>({title:String(x.title||''),date:String(x.date||''),items:all(x).map((k,i)=>({k,...it(x,i)})).filter(y=>y.v==3&&y.t.trim()).map(y=>({k:y.k,t:y.t}))});
 const mineShared=()=>SH.find(d=>d.id==me)?.plans||{},mineTo=id=>{const a=TO.find(d=>d.id==me)?.plans?.[id];return Array.isArray(a)?a.length:0};
@@ -32,11 +33,12 @@ const fail=e=>say(e?.code=='invalid_argument'?'保存できませんでした。
 const run=f=>q=q.then(f).then(()=>true,e=>{fail(e);return false});
 const share=(id,v,ok)=>run(async()=>{await putPlan('shared',id,v);say(ok)});
 // Items handed to chosen people. The rules can't name a reader, so each copy is encrypted to that person's
-// own key: private half in data/users/<id>/key, public half in keys/<id>, copies in to/<sender>.
+// own key: private half in data/users/<id>/ring/own/key (not beside the records, so that Claude in the
+// chat can list the records without reading it), public half in keys/<id>, copies in to/<sender>.
 const sub=self.crypto?.subtle,EC={name:'ECDH',namedCurve:'P-256'},AES={name:'AES-GCM',length:256};
 const b64=b=>{let t='';for(const c of new Uint8Array(b))t+=String.fromCharCode(c);return btoa(t)},un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const pubKey=j=>sub.importKey('jwk',{kty:'EC',crv:'P-256',x:j.x,y:j.y},EC,false,[]);
-async function myKey(){if(!sub)return;const s=await own('key').get();if(s.metadata?.fromCache)return;let k=s.data()?.k;if(!k){k=await sub.exportKey('jwk',(await sub.generateKey(EC,true,['deriveKey'])).privateKey);await own('key').set({k})}
+async function myKey(){if(!sub)return;const s=await ring().get();if(s.metadata?.fromCache)return;let k=s.data()?.k;if(!k){k=await sub.exportKey('jwk',(await sub.generateKey(EC,true,['deriveKey'])).privateKey);await ring().set({k})}
  const p=await db.doc('keys/'+me).get();if(p.data()?.x!=k.x)await db.doc('keys/'+me).set({x:k.x,y:k.y});priv=await sub.importKey('jwk',{kty:'EC',crv:'P-256',x:k.x,y:k.y,d:k.d},EC,false,['deriveKey'])}
 // everyone who can open the page can see how long a sealed copy is, so spaces round it up to a multiple of 1 KB
 const pad=t=>{const a=new TextEncoder().encode(t),b=new Uint8Array(Math.ceil(a.length/1024)*1024).fill(32);b.set(a);return b};
@@ -92,13 +94,14 @@ function badge(){const X=['#record','#after'].includes(location.hash)?(PL||[]).f
  const [i,t]=!any?['lock','自分だけ']:p?['domain',one?'会社に公開中':'公開中の記録あり']:['person',one?(n?n+'人に渡しています':'渡す途中'):'渡した記録あり'];if(b.dataset.t!=t){b.dataset.t=t;b.innerHTML=ic(i)+t}}
 function drawMine(){if(!PL)return;if(cur&&!PL.some(x=>x.id==cur)&&!pend[cur]&&!fresh.has(cur)){cur=null;if(location.hash=='#record')location.hash='mine'}
  const wide=self.matchMedia?.('(min-width:840px)').matches;if(!cur&&wide)cur=PL[0]?.id||null;
- const h=(PL.length?PL.map(x=>{const n=sent(x).list.length||mineTo(x.id);return `<button class="li" id="ml-${esc(x.id)}" data-mp="${esc(x.id)}" aria-pressed="${x.id==cur}"><span class="av">${ic({ミッション:'flag',仕事への気持ち:'heart',自由に話す:'forum'}[fm(x).name])}</span><b>${esc(x.title||'名前のない記録')}</b><span class="m">${esc([x.date,x.theme&&fm(x).name!=x.title&&fm(x).name,n&&n+'人に渡しています',mineShared()[x.id]&&'会社に公開中'].filter(Boolean).join('、'))}</span></button>`}).join(''):'<div class="card"><h3>まだ記録はありません</h3><p>Claudeで話して、できた計画書や記録を貼ると、ここに並びます。</p><a class="btn fill" href="#talk" style="justify-self:start">話すテーマを選ぶ</a></div>')+left().map(y=>`<div class="card out"><h3>消した記録が、まだ見えています</h3><p>${esc(y.title||'名前のない記録')}（${y.where}）</p><button class="btn tone" id="or-${esc(y.id)}" data-or="${esc(y.id)}" style="justify-self:start">見えなくする</button></div>`).join('');badge();
+ const h=(PL.length?PL.map(x=>{const n=sent(x).list.length||mineTo(x.id);return `<button class="li" id="ml-${esc(x.id)}" data-mp="${esc(x.id)}" aria-pressed="${x.id==cur}"><span class="av">${ic({ミッション:'flag',仕事への気持ち:'heart',自由に話す:'forum'}[fm(x).name])}</span><b>${esc(x.title||'名前のない記録')}</b><span class="m">${esc([x.date,x.theme&&fm(x).name!=x.title&&fm(x).name,n&&n+'人に渡しています',mineShared()[x.id]&&'会社に公開中'].filter(Boolean).join('、'))}</span></button>`}).join(''):'<div class="card"><h3>まだ記録はありません</h3><p>Claudeと話して「残して」と言うと、ここに並びます。</p><a class="btn fill" href="#talk" style="justify-self:start">話すテーマを選ぶ</a></div>')+left().map(y=>`<div class="card out"><h3>消した記録が、まだ見えています</h3><p>${esc(y.title||'名前のない記録')}（${y.where}）</p><button class="btn tone" id="or-${esc(y.id)}" data-or="${esc(y.id)}" style="justify-self:start">見えなくする</button></div>`).join('');badge();
  if(h!=lh){const f=document.activeElement?.id;$('#mls').innerHTML=lh=h;if(f?.startsWith('ml-'))document.getElementById(f)?.focus({preventScroll:true})}
  const x=PL.find(x=>x.id==cur),E=$('#med');
  if(!x){E.dataset.id='';E.innerHTML='';return}
  const f=fm(x),A=all(x),key=x.id+'|'+(x.theme??''),n0=f.ks.length;
  if(E.dataset.id!=key){E.dataset.id=key;const field=(k,i)=>`<div class="f"><label for="mi${i}">${k}</label><textarea id="mi${i}" data-mf="${i}" placeholder="まだ書いていません"></textarea>${scope('ms'+i,`data-ms="${i}"`,it(x,i).v,f.max,k)}</div>`;
-  E.innerHTML=`<div class="card" style="background:var(--primary-c);color:var(--on-primary-c)"><h3>1on1が終わったら</h3><p>この記録の続きを、いつものClaudeで話して書き足します。</p><button class="btn fill" id="mgn" style="justify-self:start">${ic('chat')}続きを話す</button></div>
+  E.innerHTML=`<div class="card" id="mnew" style="background:var(--tertiary-c);color:var(--on-tertiary-c)" hidden><h3 class="row">${ic('lock')}いまは、自分だけに見えます</h3><p>チャットで「残して」と言った分が届きました。どの項目も、1on1の相手や会社の人には見えていません。見せたいところがあれば、下で項目ごとに選べます。</p><div class="row"><button class="btn fill" id="mok">このまま残す</button><button class="btn text" id="mno">やっぱり消す</button></div></div>
+<div class="card" style="background:var(--primary-c);color:var(--on-primary-c)"><h3>1on1が終わったら</h3><p>この記録の続きをClaudeと話して、書き足します。</p><button class="btn fill" id="mgn" style="justify-self:start">${ic('chat')}続きを話す</button></div>
 <div class="f"><label for="mt">題</label><input id="mt" data-mf="title" placeholder="テーマを数語で"></div><p class="m">書いた分は、そのまま保存されます。${f.max<2?'見せるなら、1on1の相手までです。自分だけに置いておいても大丈夫です。':'項目ごとに、見せる範囲を選べます。'}範囲を選んだだけでは、まだ誰にも見えません。題は、渡した相手にも${f.max<3?'':'、公開した先にも'}見えます。</p>
 <div class="g2">${f.ks.map(field).join('')}</div><h2 style="margin-top:16px">1on1のあと</h2><div class="g2">${f.ek.map((k,i)=>field(k,i+n0)).join('')}</div>
 <div class="card" style="margin-top:16px"><h2>${f.max<2?'1on1の相手に渡す':'1on1の相手やチームに渡す'}</h2><p>選んだ人だけが、「みんなの記録」の画面で読めます。${f.max<2?'「1on1の相手」を選んだ項目だけが見えます。気持ちの話は、チームや会社には見せられません。':'相手には「1on1の相手」から広い範囲の項目、チームの人には「チーム」から広い範囲の項目が見えます。'}</p><div class="g2">${[['p','1on1の相手（1人）'],['t','チームの人']].slice(0,f.max<2?1:2).map(([g,l])=>`<div class="f"><label for="mq${g}">${l}</label><div id="mh${g}" class="row"></div><div id="mr${g}" class="row" aria-live="polite"></div><input id="mq${g}" data-mq="${g}" placeholder="名前を入力して探す" autocomplete="off"></div>`).join('')}</div><p id="mgt"></p><div class="row"><button class="btn line" id="mvw">${ic('eye')}見え方を確かめる</button><button class="btn fill" id="mgo"></button><button class="btn text" id="mgw">渡すのをやめる</button></div><p class="m">Claudeを使っていない人には、「見え方を確かめる」から文章をコピーして送れます。</p></div>
@@ -107,6 +110,7 @@ function drawMine(){if(!PL)return;if(cur&&!PL.some(x=>x.id==cur)&&!pend[cur]&&!f
  const set=(el,v)=>{if(el!==document.activeElement&&el.value!==v)el.value=v},p=pend[x.id];
  if(p?.title==null)set($('#mt'),String(x.title||''));
  A.forEach((_,i)=>{const y=it(x,i);if(p?.items?.[i]?.t==null)set($('#mi'+i),y.t);setScope($('#ms'+i),y.v)});
+ $('#mnew').hidden=!anew(x);
  const now=pubOf(x),was=mineShared()[x.id],n=now.items.length,same=was&&JSON.stringify([was.title,was.items.map(y=>[y.k,y.t])])==JSON.stringify([now.title,now.items.map(y=>[y.k,y.t])]);
  $('#mpub').hidden=f.max<3&&!was;
  $('#mpt').textContent=shOk<0?'いま公開しているかどうかを読めませんでした。ページを開き直してください。':was?(f.max<3?'このテーマの記録は、会社には公開できません。前に公開した分が残っているので、取り下げてください。':same?`${was.items.length}項目と題を、このページを開ける会社の人に公開しています。`:'公開している内容と、いまの内容が違います。更新するまで、前の内容が見えています。'):n?`「会社」を選んだ${n}項目と題が、自分の名前つきで、このページを開ける会社の人に見えるようになります。同僚がClaudeと話すとき、材料として入ることもあります。`:'「会社」を選んだ項目があると、公開できます。';
@@ -125,13 +129,24 @@ const conn=()=>cn??=(async()=>{[db,uu]=await Promise.all([use('db'),use('user')]
 const shared=()=>sb??=new Promise(ok=>db.collection('shared').onSnapshot(async s=>{shOk=1;SH=s.docs.map(d=>({id:d.id,plans:obj(d.data()?.plans)?Object.fromEntries(Object.entries(d.data().plans).map(([k,p])=>[k,clean(p)]).filter(y=>y[1])):{}}));ok();drawShared();drawMine();who(SH.map(d=>d.id))},()=>{shOk=-1;ok();drawMine();if(!sh)$('#shl').textContent='公開された記録を読めませんでした。'}));
 const pubs=async()=>{await conn();if(!db)return[];await shared();const K=new Set(Object.keys(P.THEMES).flatMap(n=>{const f=P.formOf(n);return[...f.ks,...f.ek]})),L=SH.filter(d=>d.id!=me).flatMap(d=>Object.values(d.plans).map(x=>({u:d.id,date:x.date,items:x.items.filter(y=>K.has(y.k)).map(y=>({k:y.k,t:y.t.trim().slice(0,200)}))}))).filter(x=>x.items.length).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
  const ps=L.length?await Promise.resolve(uu?.profiles?.([...new Set(L.map(x=>x.u))])).catch(()=>null):null;return L.map(x=>({who:ps?.[x.u]?.name?ps[x.u].name+'さん':'会社の人',items:x.items}))};
-async function start(){if(started)return;started=1;load('記録を読み込んでいます。');await conn();
- if(!db){load('この画面では記録を使えません。Claudeにサインインして、ページを開き直してください。');$('#shl').textContent='この画面では記録を読めません。';return}
+// The owner has seen the new record: from now on its scopes count, and all of them start at 自分だけ
+const accept=x=>{if(!anew(x))return;const up=Object.fromEntries(Object.keys(x.items).map(i=>[i,{v:0}]));for(const i in up)x.items[i]={...x.items[i],v:0};x.ok=1;run(()=>own(x.id).update({ok:1,items:up}))};
+// what came from the chat and has not been seen yet, on the first screen
+let nh='';const drawNew=()=>{const L=(PL||[]).filter(anew),h=L.length?`<h3>チャットから届いた記録</h3><div class="g3">${L.slice(0,3).map(x=>`<button class="card pick" data-mp="${esc(x.id)}"><span class="av">${ic('lock')}</span><b>${esc(x.title||'名前のない記録')}</b><span class="m">まだ自分だけに見えます。開いて確かめられます</span>${ic('next')}</button>`).join('')}</div>`:'';if(h!=nh)$('#new').innerHTML=nh=h};
+const typing=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.nodeName)||document.querySelector('dialog[open]');
+// Own records, live. Started on the first screen, so a record written from the chat shows up while the page is open beside it
+let w8;const watch=()=>w8??=(async()=>{await conn();if(!db||!me)return;
  const slow=setTimeout(()=>load('まだ記録につながりません。つながると、ここに出ます。'),1e4),dead=()=>{clearTimeout(slow);load('記録とのつながりが切れました。ページを開き直してください。')};
- if(me)db.collection('data/users/'+me).onSnapshot(s=>{if(!s.metadata.fromCache){mineOk=1;clearTimeout(slow);if(!PL||/読み込んで|つながりません/.test($('#mst').textContent))load(ro?RO:'')}
-  const old=new Set(PL?.map(x=>x.id)),first=!PL;PL=s.docs.map(d=>({...structuredClone(d.data()),id:d.id})).filter(x=>x.items&&typeof x.items=='object').map(over).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||b.id.localeCompare(a.id));
-  const come=PL.find(x=>!old.has(x.id)&&!fresh.has(x.id));PL.forEach(x=>fresh.delete(x.id));if(!first&&come&&!$('#med').contains(document.activeElement)&&location.hash=='#mine')say('新しい記録が入りました。');drawMine()},dead);
- else{clearTimeout(slow);load('自分の記録は、会社のClaudeアカウントで開いたときに使えます。')}
+ db.collection('data/users/'+me).onSnapshot(s=>{if(!s.metadata.fromCache){mineOk=1;clearTimeout(slow);if(!PL||/読み込んで|つながりません/.test($('#mst').textContent))load(ro?RO:'')}
+  const old=new Map(PL?.map(x=>[x.id,+x.more||0])),first=!PL;PL=s.docs.map(d=>({...structuredClone(d.data()),id:d.id})).filter(x=>x.items&&typeof x.items=='object').map(over).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||b.id.localeCompare(a.id));
+  const come=PL.find(x=>!old.has(x.id)&&!fresh.has(x.id)),more=PL.find(x=>old.has(x.id)&&(+x.more||0)>old.get(x.id));PL.forEach(x=>fresh.delete(x.id));
+  if(!first&&(come||more)){const c=come?anew(come):1,x=come||more;if(c&&!typing()){cur=x.id;if(location.hash=='#record')$('#med').dataset.id='';location.hash='record'}
+   if(c)say(come?'チャットから記録が届きました。いまは、どの項目も自分だけに見えます。':'チャットで話した分を、記録に書き足しました。見せる範囲は変わっていません。',9000);else if(!$('#med').contains(document.activeElement)&&location.hash=='#mine')say('新しい記録が入りました。')}
+  drawNew();drawMine()},dead)})();
+async function start(){if(started)return;started=1;if(!PL)load('記録を読み込んでいます。');await conn();
+ if(!db){load('この画面では記録を使えません。Claudeにサインインして、ページを開き直してください。');$('#shl').textContent='この画面では記録を読めません。';return}
+ if(me)watch();
+ else{load('自分の記録は、会社のClaudeアカウントで開いたときに使えます。')}
  if(me)myKey().then(drawTo,e=>{if(e?.code=='invalid_argument'){ro=1;load(RO);drawTo();drawShared()}});
  db.collection('to').onSnapshot(s=>{if(!s.metadata.fromCache)toOk=1;TO=s.docs.map(d=>({id:d.id,plans:d.data()?.plans})).filter(d=>obj(d.plans));drawTo();drawMine()},()=>{toOk=-1});
  shared()}
@@ -159,10 +174,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.id=='mgw'&&x)post(x.id,{title:'',date:'',list:[]},'渡すのをやめました。')
  else if(b.id=='mpb'&&x){const y=await latest(x.id);if(!y)return;const n=pubOf(y);if(n.items.length)check('この内容を、会社に公開しますか','このページを開ける会社の人みんなが、自分の名前つきで読めるようになります。題も見えます。あとから取り下げられますが、読まれた分や、同僚のClaudeの履歴に入った分は取り消せません。','会社に公開する',sheet(n.title||'名前のない記録',n.items),()=>share(y.id,n,'会社に公開しました。'));else drawMine()}
  else if(b.id=='mpw'&&x)share(x.id,null,'公開を取り下げました。');
- else if(b.id=='mdl'&&x)$('#ddel').showModal();
+ else if((b.id=='mdl'||b.id=='mno')&&x)$('#ddel').showModal();
+ else if(b.id=='mok'&&x){accept(x);say('残しました。自分だけに見えます。');drawMine()}
  else if(b.id=='ddb'&&x){$('#ddel').close();const id=x.id;delete pend[id];if(await run(async()=>{await putPlan('shared',id,null);await putPlan('to',id,null);await own(id).delete()})){cur=null;fresh.delete(id);say('消しました。');location.hash='mine';drawMine()}}});
-document.addEventListener('change',e=>{const i=e.target.dataset?.ms,x=PL?.find(x=>x.id==cur);if(i==null||!x)return;const v=+e.target.value;if(v>fm(x).max)return;const o=it(x,i);x.items[i]={t:$('#mi'+i).value,v};put(x.id,i,'v',v);if(v<o.v){flush();pull(x)}drawMine()});
-document.addEventListener('input',e=>{const k=e.target.dataset?.mf;if(k==null||!cur)return;const x=PL.find(x=>x.id==cur),v=e.target.value;if(!x)return;if(k=='title')x.title=v;else x.items[k]={...it(x,k),t:v};put(cur,k,'t',v)});
+document.addEventListener('change',e=>{const i=e.target.dataset?.ms,x=PL?.find(x=>x.id==cur);if(i==null||!x)return;const v=+e.target.value;if(v>fm(x).max)return;accept(x);const o=it(x,i);x.items[i]={t:$('#mi'+i).value,v};put(x.id,i,'v',v);if(v<o.v){flush();pull(x)}drawMine()});
+document.addEventListener('input',e=>{const k=e.target.dataset?.mf;if(k==null||!cur)return;const x=PL.find(x=>x.id==cur),v=e.target.value;if(!x)return;accept(x);if(k=='title')x.title=v;else x.items[k]={...it(x,k),t:v};put(cur,k,'t',v)});
 // Candidates sit above the box, so a phone keyboard never covers them.
 async function find(E){const g=E.dataset?.mq;if(!g)return;const t=E.value.trim(),M=$('#mr'+g),note=n=>`<span class="m">${n}</span>`;if(t)M.innerHTML=note('探しています。');
  const L=(await uu?.search?.(t)||[]).filter(p=>p.id!=me&&!p.guest);if(!M.isConnected||E.value.trim()!=t)return;
@@ -171,6 +187,6 @@ async function find(E){const g=E.dataset?.mq;if(!g)return;const t=E.value.trim()
 for(const n of ['input','focusin'])document.addEventListener(n,e=>find(e.target));
 document.addEventListener('focusout',e=>{if(e.target.dataset?.mf!=null)setTimeout(drawMine)});
 addEventListener('pagehide',flush);
-self.recs={badge,start,pubs,take,cur:()=>cur,open:id=>{cur=id||null},page:()=>P.toPage({link:LINK,me})};
+self.recs={badge,start,watch,pubs,take,cur:()=>cur,open:id=>{cur=id||null},page:()=>P.toPage({link:LINK,me})};
 self.BOOT();
 }
