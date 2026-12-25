@@ -24,7 +24,8 @@ $('#themes').innerHTML=T.map((t,i)=>`<a class="card pick" id="t${i}" href="#talk
 const SAMPLE=[['早見さん（カスタマーサポート）','お客さま訪問に、開発の人を呼ぶのを続ける。','開発の人が来た回で、画面を印刷して使っていると分かったため。','案内を直したら、問い合わせが月18件から7件になった。'],['野々村さん（同じチームの若手）','作り始める前に、15分だけ先輩と設計を話す。','迷っているところを先に話すと、作り直しが減ったため。','作り直しが、週6回から2回になった。'],['早見さん（カスタマーサポート）','障害のとき、開発の人に状況を直接聞く。','文字だけだと、お客さまに何を伝えるか迷うため。','お客さまへの返事が、その日のうちに出せた。']].map(([who,a,b,c])=>({sample:1,who,items:[{k:'決めたこと',t:a},{k:'理由',t:b},{k:'結果',t:c}]}));
 
 // ---- 話す手順。1on1の前（テーマから）と、あと（自分の記録から）で同じ形を使う
-let F={t:0,rec:null,mat:0,done:0,paste:'',old:0},PUB=[],PF=0;
+// mat は本人が選んだときだけ 0 か 1。選ぶまでは、公開された記録があれば入れる。SP は、いま画面に出している材料
+let F={t:0,rec:null,mat:null,done:0,paste:'',old:0},PUB=[],PF=0,SP=[];const mat=()=>F.mat??(SP.length?1:0);
 // ---- 横のチャットへ渡す。押したときだけ、テーマと、読む決まりの場所を渡す。記録の本文は渡さない
 let room=null,can='off';
 const CAN=['available','available_if_summoned','available_if_opened'],DEL=typeof MessageEvent=='function'&&'userActivation' in MessageEvent.prototype?'send':'stage';
@@ -33,10 +34,10 @@ const ask=async()=>{room??=await use('room');can=await Promise.resolve(room?.can
 // 押した瞬間に呼ぶ。ここより前で待つと、送れなくなる
 function pass(){const p=P.pick(T[F.t].n,F.rec),bad=()=>{$('#gon').textContent='チャットに届いていないかもしれません。下の言葉を、チャットで言ってください。';ask()},ok=()=>{$('#gon').textContent='チャットを確かめてください。'};$('#gon').textContent='';
  room.sendToClaudeSession(p,{deliver:DEL}).then(ok,()=>{if(DEL=='send'&&can=='available_if_opened')room.sendToClaudeSession(p,{deliver:'stage'}).then(ok,bad);else bad()})}
-const text=()=>F.rec?P.startAfter(F.rec.f,F.rec.plan,F.rec.did)+self.recs.page():P.startFor(T[F.t],F.mat?(PUB.length?PUB:SAMPLE):[])+self.recs.page();
-function flow(){const a=F.rec,t=a?null:T[F.t],feel=a?a.f.name=='仕事への気持ち':t.feel,doc=a?a.f.doc:t.doc,d=F.done;
+const text=()=>F.rec?P.startAfter(F.rec.f,F.rec.plan,F.rec.did)+self.recs.page():P.startFor(T[F.t],mat()?(SP.length?SP:SAMPLE):[])+self.recs.page();
+function flow(){SP=PUB;const a=F.rec,t=a?null:T[F.t],feel=a?a.f.name=='仕事への気持ち':t.feel,doc=a?a.f.doc:t.doc,d=F.done;
  const cls=n=>d>=n?'done':d==n-1?'now':'',num=n=>`<span class="n">${d>=n?ic('check'):n}</span>`,kind=n=>d==n-1?'fill':'tone';
- const mat=a||feel?'':`<label class="sw"><span>${PUB.length?`会社に公開された記録も入れる（${PUB.length}件）<br><span class="m">話とつながるものがあれば、Claudeが「見てみますか」と聞きます。</span>`:'見本の記録も入れる（架空の3件）<br><span class="m">会社に公開された記録が、まだありません。同僚の記録が材料になる様子を試せます。</span>'}</span><input type="checkbox" role="switch" id="mat"${F.mat?' checked':''}></label>`;
+ const matUI=a||feel?'':`<label class="sw"><span>${PUB.length?`会社に公開された記録も入れる（${PUB.length}件）<br><span class="m">話とつながるものがあれば、Claudeが「見てみますか」と聞きます。</span>`:'見本の記録も入れる（架空の3件）<br><span class="m">会社に公開された記録が、まだありません。同僚の記録が材料になる様子を試せます。</span>'}</span><input type="checkbox" role="switch" id="mat"${mat()?' checked':''}></label>`;
  $('#flow').innerHTML=`${a?`<div class="card"><h3>${esc(a.title||'名前のない記録')}</h3>${a.show.map(y=>`<div><p class="m">${esc(y.k)}</p><p>${esc(y.t)}</p></div>`).join('')}</div>`:`<div class="card" style="background:var(--primary-c);color:var(--on-primary-c)"><h2>${t.n}</h2><p>${t.d}</p></div>`}
 <div class="card up"><h3>このページを開いたまま、チャットで話す</h3>
 <button class="btn fill" id="go" style="justify-self:start" hidden>${ic('chat')}${a?'続きをClaudeと話す':'Claudeと話しはじめる'}</button><p class="m" id="gor" hidden>押すと、${a?'どの記録の続きか':'選んだテーマ'}がチャットに渡ります。うまくいかないときは、下の言葉をチャットで言ってください。</p><p id="gon" role="status"></p>
@@ -46,11 +47,11 @@ function flow(){const a=F.rec,t=a?null:T[F.t],feel=a?a.f.name=='仕事への気�
  :[['chat','話す','短い問いが、1つずつ返ってきます。声でも文字でも、短くて大丈夫です。'],['eye','先に見る',`まとめは、まずチャットに出ます。直してから「残して」と言うまで、ページには書かれません。`],['lock','はじめは自分だけ',a?'書き足した分は、自分だけに見えるところから始まります。前に選んだ見せる範囲は変わりません。':'届いた記録は、どの項目も自分だけに見えます。見せるところは、ページで自分で選びます。']]).map(x=>`<div class="card out"><h3 class="row">${ic(x[0])}${x[1]}</h3><p class="m">${x[2]}</p></div>`).join('')}</div>
 <p class="m">会話は、自分のClaudeの履歴に残ります。1on1の相手には届きません。会社が契約しているClaudeでは、管理者が会話を取り出せることがあります。</p>
 <details id="old"${F.old?' open':''}><summary>うまくいかないときは、文章をコピーして話す</summary><ol class="steps" style="margin-top:12px">
-<li class="${cls(1)}">${num(1)}<div class="b"><h3>Claudeに貼る文章をコピーする</h3><p class="m">${a?'前に書いた記録と、続きの聞き方が入っています。自分だけの項目も入るので、貼る先は自分のClaudeにします。':'話し方の決まりと、最初の問いが入っています。'}</p>${mat}<button class="btn ${kind(1)}" id="cpy">${ic('copy')}文章をコピー</button><details class="w" id="pw"><summary>コピーする文章を見る</summary><pre id="pre"></pre></details></div></li>
+<li class="${cls(1)}">${num(1)}<div class="b"><h3>Claudeに貼る文章をコピーする</h3><p class="m">${a?'前に書いた記録と、続きの聞き方が入っています。自分だけの項目も入るので、貼る先は自分のClaudeにします。':'話し方の決まりと、最初の問いが入っています。'}</p>${matUI}<button class="btn ${kind(1)}" id="cpy">${ic('copy')}文章をコピー</button><details class="w" id="pw"><summary>コピーする文章を見る</summary><pre id="pre"></pre></details></div></li>
 <li class="${cls(2)}">${num(2)}<div class="b"><h3>いつものClaudeで話す</h3><p>新しいチャットに貼って送ると、最初の問いが返ってきます。声でも文字でも、短くて大丈夫です。</p><a class="btn ${kind(2)}" id="opn" href="https://claude.ai/new" target="_blank" rel="noopener">${ic('open')}Claudeを開く</a><p class="m">会話は、自分のClaudeの履歴に残ります。このページや1on1の相手には届きません。会社が契約しているClaudeでは、管理者が会話を取り出せることがあります。</p></div></li>
 <li class="${cls(3)}">${num(3)}<div class="b"><h3>${a?'書き足す文章を貼る':`できた${doc}を貼る`}</h3><p>${feel?'話すだけで終えても大丈夫です。残したいときだけ、Claudeに「記録にして」と頼み、出てきた文章を貼ります。':`話し終えたら、Claudeに「${a?'書き足す文章にして':doc+'にして'}」と頼み、出てきた文章を貼ります。`}</p><div class="f w"><label for="pst">Claudeが書いた文章</label><textarea id="pst" placeholder="ここに貼る">${esc(F.paste)}</textarea><p id="psn" class="m" role="status"></p></div><button class="btn ${kind(3)}" id="psb">${a?'変わるところを確かめる':'自分の記録に残す'}</button><p class="m">はじめは、どの項目も自分だけに見えます。${a?'':'誰に見せるかは、残したあとに選びます。'}</p></div></li></ol></details>${a||F.t?'':`<h3>この問いに入っていること</h3><div class="g3">${[['flag','先を見る','その仕事がうまくいった先で、誰がどうなっていてほしいか'],['replay','言いかえる','技術や役割の名前を使わずに言うと、どんな仕事か'],['check','確かめる','自分の感じ方のほかに、何を見れば進んだと分かるか']].map(x=>`<div class="card out"><h3 class="row">${ic(x[0])}${x[1]}</h3><p class="m">${x[2]}</p></div>`).join('')}</div><p class="m">やりたいことを一段大きく考える問いも入っています。小さいままを選んでも大丈夫です。</p>`}`;
  const p=$('#pw'),o=$('#old');p.ontoggle=()=>{if(p.open)$('#pre').textContent=text()};o.ontoggle=()=>{F.old=o.open?1:0};ready()}
-async function pubs(){if(PF)return;PF=1;try{PUB=await self.recs.pubs()}catch{}if(PUB.length)F.mat=1;if(!$('#flow').hidden&&!F.rec&&!F.done&&!$('#pst').value)flow()}
+async function pubs(){if(PF)return;PF=1;try{PUB=await self.recs.pubs()}catch{}if(!$('#flow').hidden&&!F.rec&&!F.done&&!$('#pst').value)flow()}
 
 // ---- 見本。架空の人の、話す前から1on1のあとまで
 const X={n:0,v:1,s:[1,0,0,2,1,1,0,0,1],p:['同じ障害で、夜中に呼ばれる人を減らす。','AIを使うようになって、自分でコードを書く時間が減った。','来月の、役割の面談まで。','障害対応は自分が見たい、と面談の最初に言う。','障害の原因調査で、AIと違う読みをして、自分のほうが当たっていたため。','次の障害に最初から入り、同じことが起きない直し方まで出す。','同じ原因の連絡が、2週間来ない。早見さんにも聞いてみる。','夜の対応を、どこまで持つか。','障害の連絡が来たとき、声をかけてほしい。'],
@@ -66,12 +67,12 @@ function smp(){const f=P.formOf('ミッション'),b=(L)=>`<div class="talk">${L
 // ---- 行き先。#record は開いている記録、#after はその続きを話す手順
 const TT={talk:'話せルン',mine:'自分の記録',shared:'みんなの記録',about:'趣旨',sample:'見本'};
 let was='';
-function view(){let h=location.hash.slice(1),m=h.match(/^talk-([1-3])$/);if((h=='after'&&!F.rec)||(h=='record'&&!self.recs?.cur()))h='mine';if(!m&&!TT[h]&&!['record','after'].includes(h))h='talk';
+function view(){let h=location.hash.slice(1),m=h.match(/^talk-([1-3])$/);if((h=='after'&&!F.rec)||(h=='record'&&!self.recs?.cur()))h='mine';if(!m&&!Object.hasOwn(TT,h)&&!['record','after'].includes(h))h='talk';
  for(const d of document.querySelectorAll('dialog[open]'))d.close();
  const sec=m||h=='after'?'flow':{talk:'home',mine:'my',record:'my',shared:'sh',about:'ab',sample:'smp'}[h],tab={flow:h=='after'?2:0,home:0,smp:0,my:2,sh:3,ab:1}[sec];
  for(const s of['home','flow','smp','my','sh','ab'])$('#'+s).hidden=s!=sec;for(const i of[0,1,2,3])i==tab?$('#n'+i).setAttribute('aria-current','page'):$('#n'+i).removeAttribute('aria-current');
  $('#ttl').textContent=m?'1on1の前に話す':h=='after'?'続きを話す':h=='record'?'記録':TT[h];$('#back').hidden=!(m||['after','record','sample'].includes(h));$('#back').dataset.to=h=='after'?'record':h=='record'?'mine':'talk';$('#priv').hidden=sec!='my'&&h!='after';self.recs?.badge?.();
- if(m){const t=m[1]-1;if(F.rec||F.t!=t||was!=h)F={t,rec:null,mat:PUB.length?1:F.mat,done:F.rec||F.t!=t?0:F.done,paste:F.rec||F.t!=t?'':F.paste,old:F.old};flow();pubs();ask()}
+ if(m){const t=m[1]-1;if(F.rec||F.t!=t||was!=h)F={t,rec:null,mat:F.mat,done:F.rec||F.t!=t?0:F.done,paste:F.rec||F.t!=t?'':F.paste,old:F.old};flow();pubs();ask()}
  if(h=='after'){flow();ask()}if(sec=='smp')smp();
  $('#ld').classList.toggle('one',h=='record');$('#fab').hidden=h=='record';
  if(sec=='my'||sec=='sh')self.recs?.start();else if(sec=='home'||sec=='flow')self.recs?.watch();
